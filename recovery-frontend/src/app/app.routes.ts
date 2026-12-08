@@ -76,6 +76,12 @@ export const routes: Routes = [
         title: 'Попытка — RecoveryAPI',
       },
       {
+        path: 'reports',
+        loadComponent: () =>
+          import('./components/reports/reports').then((component) => component.Reports),
+        title: 'Отчёты — RecoveryAPI',
+      },
+      {
         path: 'services',
         loadComponent: () =>
           import('./components/services/services').then((component) => component.Services),

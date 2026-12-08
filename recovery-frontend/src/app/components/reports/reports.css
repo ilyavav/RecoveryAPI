@@ -1,0 +1,10 @@
+.report-section {
+  padding-top: 24px;
+}
+h2 {
+  font: var(--mat-sys-title-large);
+  margin: 0 0 20px;
+}
+.table-scroll table {
+  min-width: 650px;
+}
