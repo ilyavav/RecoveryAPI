@@ -10,10 +10,12 @@ namespace RecoveryAPI.Controllers
     public class AuthController : ControllerBase
     {
         private readonly AuthManager _authManager;
+        private readonly AuthOptions _authOptions;
 
-        public AuthController(AuthManager authManager)
+        public AuthController(AuthManager authManager, AuthOptions authOptions)
         {
             _authManager = authManager;
+            _authOptions = authOptions;
         }
 
         [HttpPost]
@@ -26,7 +28,7 @@ namespace RecoveryAPI.Controllers
                 return Unauthorized(new ErrorDto { Message = "Wrong login or password." });
             }
 
-            return Ok(AuthOptions.GenerateToken(user.Login, user.IsAdmin));
+            return Ok(_authOptions.GenerateToken(user.Login, user.IsAdmin));
         }
     }
 }

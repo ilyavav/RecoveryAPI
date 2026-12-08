@@ -1,5 +1,4 @@
 ﻿using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using RecoveryAPI.Dtos;
@@ -8,12 +7,26 @@ namespace RecoveryAPI.Models
 {
     public class AuthOptions
     {
-        public static string Issuer => "Ilya";
-        public static string Audience => "APIclients";
-        public static int LifetimeInYears => 1;
-        public static SecurityKey SigningKey => new SymmetricSecurityKey(Encoding.ASCII.GetBytes("superSecretKeyMustBeLoooooong12345"));
+        public string Issuer => "Ilya";
+        public string Audience => "APIclients";
+        public int LifetimeInMinutes => 15;
+        public SecurityKey SigningKey { get; }
 
-        internal static TokenDto GenerateToken(string login, bool is_admin = false)
+        public AuthOptions(IConfiguration configuration)
+        {
+            var key = configuration["Jwt:Key"]?? throw new InvalidOperationException("Не настроен ключ Jwt:Key.");
+
+            var keyBytes = Convert.FromBase64String(key);
+
+            if (keyBytes.Length < 32)
+            {
+                throw new InvalidOperationException("Ключ Jwt:Key должен содержать не менее 32 байт.");
+            }
+
+            SigningKey = new SymmetricSecurityKey(keyBytes);
+        }
+
+        internal TokenDto GenerateToken(string login, bool is_admin = false)
         {
             var now = DateTime.UtcNow;
             var claims = new List<Claim>
@@ -29,7 +42,7 @@ namespace RecoveryAPI.Models
                 issuer: Issuer,
                 audience: Audience,
                 notBefore: now,
-                expires: now.AddYears(LifetimeInYears),
+                expires: now.AddMinutes(LifetimeInMinutes),
                 claims: identity.Claims,
                 signingCredentials: new SigningCredentials(SigningKey, SecurityAlgorithms.HmacSha256));
 

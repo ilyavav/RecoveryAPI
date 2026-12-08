@@ -3,7 +3,15 @@
     <h1 id="login-title">Вход в RecoveryAPI</h1>
     <p class="subtitle">Управление восстановлением сервисов</p>
 
-    <form [formGroup]="form" (ngSubmit)="form.markAllAsTouched()">
+    @if (errorMessage()) {
+      <p class="error-message" role="alert">{{ errorMessage() }}</p>
+    }
+
+    @if (successMessage()) {
+      <p class="success-message" role="status">{{ successMessage() }}</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
       <mat-form-field appearance="outline">
         <mat-label>Логин</mat-label>
 
@@ -49,8 +57,8 @@
         }
       </mat-form-field>
 
-      <button mat-raised-button type="submit" disabled>
-        Войти
+      <button mat-raised-button type="submit" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Вход…' : 'Войти' }}
       </button>
     </form>
   </section>

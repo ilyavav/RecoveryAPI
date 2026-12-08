@@ -33,3 +33,11 @@ form {
   display: grid;
   gap: 12px;
 }
+
+.error-message {
+  color: var(--mat-sys-error);
+}
+
+.success-message {
+  color: var(--mat-sys-primary);
+}
