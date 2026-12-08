@@ -1,0 +1,40 @@
+<header class="header">
+  <div class="header-content">
+    <a class="brand" routerLink="/services" aria-label="RecoveryAPI — сервисы">
+      <svg
+        class="logo"
+        width="40"
+        height="40"
+        viewBox="0 0 40 40"
+        aria-hidden="true"
+      >
+        <rect width="40" height="40" rx="12" fill="currentColor" />
+        <path
+          d="M29 17a10 10 0 1 0 0 9M29 10v8h-8"
+          fill="none"
+          stroke="white"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+
+      <span>RecoveryAPI</span>
+    </a>
+
+    <button mat-button type="button" (click)="logout()">
+      Выйти
+    </button>
+  </div>
+
+  <nav class="menu" aria-label="Основное меню">
+    <a
+      mat-button
+      routerLink="/services"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+    >
+      Сервисы
+    </a>
+  </nav>
+</header>

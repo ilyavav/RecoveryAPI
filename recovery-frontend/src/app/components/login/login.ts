@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -21,6 +22,7 @@ import { Auth } from '../../services/auth';
 export class Login {
   private readonly formBuilder = inject(NonNullableFormBuilder);
   private readonly auth = inject(Auth);
+  private readonly router = inject(Router);
 
   protected readonly hidePassword = signal(true);
   protected readonly isSubmitting = signal(false);
@@ -56,6 +58,7 @@ export class Login {
         this.successMessage.set('Вход выполнен.');
         this.form.controls.password.reset();
         this.hidePassword.set(true);
+        void this.router.navigateByUrl('/services');
       },
       error: (error: HttpErrorResponse) => {
         if (error.status === 401) {
