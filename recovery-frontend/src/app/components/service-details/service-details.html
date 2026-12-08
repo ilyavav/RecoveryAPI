@@ -1,0 +1,71 @@
+<div class="page-heading">
+  <h1>{{ service()?.name || 'Сервис' }}</h1>
+  <div class="actions">
+    @if (auth.isAdmin() && service()) {
+      <a mat-button [routerLink]="['/services', service()!.id, 'edit']">Редактировать</a>
+    }
+    <a mat-button routerLink="/services">К списку</a>
+  </div>
+</div>
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Загрузка сервиса" />
+}
+@if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
+@if (service(); as item) {
+  <section class="panel">
+    <h2>Параметры сервиса</h2>
+    <p>{{ item.description || 'Описание не указано.' }}</p>
+    <dl class="details-grid">
+      <div>
+        <dt>ID</dt>
+        <dd>{{ item.id }}</dd>
+      </div>
+      <div>
+        <dt>Приоритет</dt>
+        <dd>{{ item.defaultPriority }}</dd>
+      </div>
+      <div>
+        <dt>Требуемые реплики</dt>
+        <dd>{{ item.desiredReplicas }}</dd>
+      </div>
+      <div>
+        <dt>Готовые реплики</dt>
+        <dd>{{ item.readyReplicas ?? 'Нет данных' }}</dd>
+      </div>
+      <div>
+        <dt>Последнее наблюдение</dt>
+        <dd>{{ item.observedAt ? (item.observedAt | date: 'dd.MM.yyyy HH:mm') : 'Нет данных' }}</dd>
+      </div>
+    </dl>
+  </section>
+  @if (auth.isAdmin()) {
+    <section class="panel">
+      <h2>Обновить наблюдение</h2>
+      <form class="form-grid" [formGroup]="observation" (ngSubmit)="saveObservation()">
+        <mat-form-field appearance="outline">
+          <mat-label>Готовые реплики</mat-label>
+          <input matInput type="number" formControlName="readyReplicas" min="0" step="1" required />
+          <mat-error>Укажи целое неотрицательное число</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Время наблюдения</mat-label>
+          <input matInput type="datetime-local" formControlName="observedAt" required />
+          <mat-error>Укажи корректное время не позднее текущего</mat-error>
+        </mat-form-field>
+        @if (observationError()) {
+          <p class="error field-full" role="alert">{{ observationError() }}</p>
+        }
+        @if (saved()) {
+          <p class="field-full" role="status">Наблюдение сохранено.</p>
+        }
+        <div class="actions field-full">
+          <button mat-flat-button type="submit" [disabled]="isSaving()">
+            {{ isSaving() ? 'Сохранение…' : 'Сохранить наблюдение' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+}

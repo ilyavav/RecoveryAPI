@@ -4,11 +4,17 @@
       <h1 id="services-title">Сервисы</h1>
       <p class="subtitle">Сервисы системы и параметры их восстановления.</p>
     </div>
+    @if (auth.isAdmin()) {
+      <a mat-flat-button routerLink="/services/new">Добавить сервис</a>
+    }
     <button mat-button type="button" [disabled]="isLoading()" (click)="loadServices()">
       Обновить
     </button>
   </div>
 
+  @if (actionError()) {
+    <p class="error" role="alert">{{ actionError() }}</p>
+  }
   <div class="filters">
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Поиск</mat-label>
@@ -79,7 +85,9 @@
           <ng-container matColumnDef="name">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>Название</th>
             <td mat-cell *matCellDef="let service">
-              <span class="service-name">{{ service.name }}</span>
+              <a class="service-name" [routerLink]="['/services', service.id]">{{
+                service.name
+              }}</a>
               <span class="description">{{ service.description || 'Описание не указано' }}</span>
             </td>
           </ng-container>
@@ -116,6 +124,25 @@
             </td>
           </ng-container>
 
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Действия</th>
+            <td mat-cell *matCellDef="let service">
+              <div class="actions">
+                <a mat-button [routerLink]="['/services', service.id]">Открыть</a>
+                @if (auth.isAdmin()) {
+                  <a mat-button [routerLink]="['/services', service.id, 'edit']">Изменить</a>
+                  <button
+                    mat-button
+                    type="button"
+                    [disabled]="deletingId() !== null"
+                    (click)="deleteService(service)"
+                  >
+                    Удалить
+                  </button>
+                }
+              </div>
+            </td>
+          </ng-container>
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
           <tr mat-row *matRowDef="let row; columns: columns"></tr>
         </table>
@@ -154,6 +181,20 @@
                 statusLabels[statusOf(service)]
               }}</span>
             </mat-card-content>
+            <mat-card-actions>
+              <a mat-button [routerLink]="['/services', service.id]">Открыть</a>
+              @if (auth.isAdmin()) {
+                <a mat-button [routerLink]="['/services', service.id, 'edit']">Изменить</a>
+                <button
+                  mat-button
+                  type="button"
+                  [disabled]="deletingId() !== null"
+                  (click)="deleteService(service)"
+                >
+                  Удалить
+                </button>
+              }
+            </mat-card-actions>
           </mat-card>
         }
       </div>

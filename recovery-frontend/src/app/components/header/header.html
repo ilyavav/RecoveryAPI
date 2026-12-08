@@ -1,13 +1,7 @@
 <header class="header">
   <div class="header-content">
     <a class="brand" routerLink="/services" aria-label="RecoveryAPI — сервисы">
-      <svg
-        class="logo"
-        width="40"
-        height="40"
-        viewBox="0 0 40 40"
-        aria-hidden="true"
-      >
+      <svg class="logo" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
         <rect width="40" height="40" rx="12" fill="currentColor" />
         <path
           d="M29 17a10 10 0 1 0 0 9M29 10v8h-8"
@@ -22,18 +16,14 @@
       <span>RecoveryAPI</span>
     </a>
 
-    <button mat-button type="button" (click)="logout()">
-      Выйти
-    </button>
+    <div class="session">
+      <span>{{ auth.loginName() }} · {{ auth.isAdmin() ? 'Администратор' : 'Пользователь' }}</span>
+      <button mat-button type="button" (click)="logout()">Выйти</button>
+    </div>
   </div>
 
   <nav class="menu" aria-label="Основное меню">
-    <a
-      mat-button
-      routerLink="/services"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-    >
+    <a mat-button routerLink="/services" routerLinkActive="active" ariaCurrentWhenActive="page">
       Сервисы
     </a>
   </nav>

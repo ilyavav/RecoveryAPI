@@ -1,1 +1,92 @@
-/* You can add global styles to this file, and also import other style files */
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.page-heading h1 {
+  margin: 0;
+  font: var(--mat-sys-headline-large);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.panel {
+  padding: 24px;
+  margin-bottom: 24px;
+  background: var(--mat-sys-surface-container-lowest);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 16px;
+}
+.panel h2 {
+  margin: 0 0 20px;
+  font: var(--mat-sys-title-large);
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.field-full {
+  grid-column: 1 / -1;
+}
+.error {
+  color: var(--mat-sys-error);
+  overflow-wrap: anywhere;
+}
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 24px;
+}
+.details-grid dt {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 14px;
+}
+.details-grid dd {
+  margin: 8px 0 0;
+  font-weight: 500;
+}
+.table-scroll {
+  overflow-x: auto;
+  margin: 20px 0;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+}
+.table-scroll table {
+  width: 100%;
+}
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.filters mat-form-field {
+  flex: 1 1 220px;
+}
+.empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+a {
+  color: var(--mat-sys-primary);
+}
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    padding: 16px;
+  }
+}

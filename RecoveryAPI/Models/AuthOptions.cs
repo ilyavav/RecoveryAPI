@@ -50,7 +50,10 @@ namespace RecoveryAPI.Models
 
             return new TokenDto
             {
-                Token = encodedJwt
+                Token = encodedJwt,
+                Login = login,
+                Role = is_admin ? "admin" : "guest",
+                ExpiresAt = jwt.ValidTo
             };
         }
     }

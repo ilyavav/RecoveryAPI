@@ -3,6 +3,8 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
@@ -15,12 +17,16 @@ import { MatTableModule } from '@angular/material/table';
 import { finalize } from 'rxjs';
 import { Service } from '../../models/service';
 import { ServicesApi } from '../../services/services-api';
+import { Auth } from '../../services/auth';
+import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
+import { apiError } from '../../shared/form-helpers';
 
 type ServiceStatus = 'ready' | 'pending' | 'unknown';
 
 @Component({
   selector: 'app-services',
   imports: [
+    RouterLink,
     DatePipe,
     FormsModule,
     MatButtonModule,
@@ -39,6 +45,10 @@ type ServiceStatus = 'ready' | 'pending' | 'unknown';
 export class Services implements OnInit {
   private readonly api = inject(ServicesApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly dialog = inject(MatDialog);
+  protected readonly auth = inject(Auth);
+  protected readonly actionError = signal('');
+  protected readonly deletingId = signal<number | null>(null);
 
   protected readonly services = signal<Service[]>([]);
   protected readonly isLoading = signal(false);
@@ -54,6 +64,7 @@ export class Services implements OnInit {
     'replicas',
     'status',
     'observedAt',
+    'actions',
   ];
   protected readonly statusLabels = {
     ready: 'Готов',
@@ -128,6 +139,32 @@ export class Services implements OnInit {
   protected resetFilters(): void {
     this.search.set('');
     this.statusFilter.set('all');
+  }
+
+  protected deleteService(service: Service): void {
+    if (this.deletingId() !== null) return;
+    this.dialog
+      .open(ConfirmDialog, {
+        data: { title: 'Удалить сервис?', message: service.name, confirmText: 'Удалить' },
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
+        this.deletingId.set(service.id);
+        this.actionError.set('');
+        this.api
+          .delete(service.id)
+          .pipe(
+            takeUntilDestroyed(this.destroyRef),
+            finalize(() => this.deletingId.set(null)),
+          )
+          .subscribe({
+            next: () =>
+              this.services.update((services) => services.filter((item) => item.id !== service.id)),
+            error: (error) => this.actionError.set(apiError(error)),
+          });
+      });
   }
 
   private sortValue(service: Service, column: string): string | number | null {

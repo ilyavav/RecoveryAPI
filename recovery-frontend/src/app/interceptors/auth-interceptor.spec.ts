@@ -33,12 +33,21 @@ describe('API authentication boundaries', () => {
     auth.login('admin', 'test-password').subscribe();
     const request = http.expectOne(environment.apiUrl + '/Auth');
     expect(request.request.headers.has('Authorization')).toBe(false);
-    request.flush({ token });
+    request.flush({
+      token,
+      login: 'admin',
+      role: 'admin',
+      expiresAt: new Date(Date.now() + 3600000).toISOString(),
+    });
   }
 
   it('sends the token to the API but not to foreign hosts or lookalike paths', () => {
     signIn('test-token');
-    for (const url of [environment.apiUrl + '/Services', 'https://other.example/api/Services', environment.apiUrl + '-other/Services']) {
+    for (const url of [
+      environment.apiUrl + '/Services',
+      'https://other.example/api/Services',
+      environment.apiUrl + '-other/Services',
+    ]) {
       client.get(url).subscribe();
       const request = http.expectOne(url);
       const expected = url === environment.apiUrl + '/Services' ? 'Bearer test-token' : null;
@@ -50,14 +59,18 @@ describe('API authentication boundaries', () => {
   it('clears a rejected session and returns to login', () => {
     signIn('expired-token');
     client.get(environment.apiUrl + '/Services').subscribe({ error: () => {} });
-    http.expectOne(environment.apiUrl + '/Services').flush(null, { status: 401, statusText: 'Unauthorized' });
+    http
+      .expectOne(environment.apiUrl + '/Services')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
     expect(auth.getToken()).toBeNull();
     expect(navigate).toHaveBeenCalledWith('/login');
   });
 
   it('leaves failed login responses for the form to handle', () => {
     auth.login('admin', 'wrong-password').subscribe({ error: () => {} });
-    http.expectOne(environment.apiUrl + '/Auth').flush(null, { status: 401, statusText: 'Unauthorized' });
+    http
+      .expectOne(environment.apiUrl + '/Auth')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
     expect(navigate).not.toHaveBeenCalled();
   });
 
