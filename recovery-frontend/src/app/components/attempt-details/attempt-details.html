@@ -1,10 +1,10 @@
 <div class="page-heading">
   <h1>Попытка #{{ id }}</h1>
   <div class="actions">
-    <button mat-button [disabled]="isLoading() || busy()" (click)="load()">Обновить</button
-    ><a mat-button routerLink="/attempts" [queryParams]="{ participantId: participant()?.id }"
-      >К списку</a
-    >
+    <button mat-button [disabled]="isLoading() || busy()" (click)="load()">Обновить</button>
+    <a mat-button routerLink="/attempts" [queryParams]="{ participantId: participant()?.id }">
+      К списку
+    </a>
   </div>
 </div>
 @if (isLoading()) {
@@ -22,9 +22,9 @@
       <div>
         <dt>Участник</dt>
         <dd>
-          <a [routerLink]="['/participants', item.recoverySessionServiceId]"
-            >#{{ item.recoverySessionServiceId }}</a
-          >
+          <a [routerLink]="['/participants', item.recoverySessionServiceId]">
+            #{{ item.recoverySessionServiceId }}
+          </a>
         </dd>
       </div>
       <div>
@@ -46,8 +46,8 @@
     </dl>
     @if (auth.isAdmin() && item.status === status.Pending) {
       <div class="actions">
-        <button mat-flat-button [disabled]="busy()" (click)="start()">Запустить попытку</button
-        ><button mat-button [disabled]="busy()" (click)="deleteAttempt()">Удалить</button>
+        <button mat-flat-button [disabled]="busy()" (click)="start()">Запустить попытку</button>
+        <button mat-button [disabled]="busy()" (click)="deleteAttempt()">Удалить</button>
       </div>
     }
   </section>
@@ -57,17 +57,17 @@
   @if (auth.isAdmin() && item.status === status.Running) {
     <form class="panel form-grid" [formGroup]="form" (ngSubmit)="complete()">
       <h2 class="field-full">Завершить попытку</h2>
-      <mat-form-field appearance="outline"
-        ><mat-label>Результат</mat-label
-        ><mat-select formControlName="isSuccessful"
-          ><mat-option [value]="true">Успешно</mat-option
-          ><mat-option [value]="false">С ошибкой</mat-option></mat-select
-        ></mat-form-field
-      >
+      <mat-form-field appearance="outline">
+        <mat-label>Результат</mat-label>
+        <mat-select formControlName="isSuccessful">
+          <mat-option [value]="true">Успешно</mat-option>
+          <mat-option [value]="false">С ошибкой</mat-option>
+        </mat-select>
+      </mat-form-field>
       @if (!form.controls.isSuccessful.value) {
-        <mat-form-field appearance="outline" class="field-full"
-          ><mat-label>Причина ошибки</mat-label
-          ><textarea matInput formControlName="errorMessage" rows="3"></textarea>
+        <mat-form-field appearance="outline" class="field-full">
+          <mat-label>Причина ошибки</mat-label>
+          <textarea matInput formControlName="errorMessage" rows="3"></textarea>
         </mat-form-field>
       }
       <div class="actions field-full">

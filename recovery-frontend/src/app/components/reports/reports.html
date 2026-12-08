@@ -14,20 +14,20 @@
           <h2>Зависимости сервисов</h2>
           <div class="table-scroll">
             <table mat-table [dataSource]="dependencies" matSort #dependencySort="matSort">
-              <ng-container matColumnDef="serviceName"
-                ><th mat-header-cell *matHeaderCellDef mat-sort-header>Сервис</th>
+              <ng-container matColumnDef="serviceName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Сервис</th>
                 <td mat-cell *matCellDef="let row">
                   <a [routerLink]="['/services', row.serviceId]">{{ row.serviceName }}</a>
-                </td></ng-container
-              >
-              <ng-container matColumnDef="dependsOnServiceName"
-                ><th mat-header-cell *matHeaderCellDef mat-sort-header>Зависит от</th>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="dependsOnServiceName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Зависит от</th>
                 <td mat-cell *matCellDef="let row">
-                  <a [routerLink]="['/services', row.dependsOnServiceId]">{{
-                    row.dependsOnServiceName
-                  }}</a>
-                </td></ng-container
-              >
+                  <a [routerLink]="['/services', row.dependsOnServiceId]">
+                    {{ row.dependsOnServiceName }}
+                  </a>
+                </td>
+              </ng-container>
               <tr mat-header-row *matHeaderRowDef="dependencyColumns"></tr>
               <tr mat-row *matRowDef="let row; columns: dependencyColumns"></tr>
               <tr *matNoDataRow>
@@ -45,13 +45,14 @@
         <section class="report-section" aria-label="История восстановления">
           <h2>История восстановления сервиса</h2>
           <div class="actions">
-            <mat-form-field appearance="outline"
-              ><mat-label>Сервис</mat-label>
+            <mat-form-field appearance="outline">
+              <mat-label>Сервис</mat-label>
               <mat-select [formControl]="serviceControl" (selectionChange)="loadHistory()" required>
                 @for (service of services(); track service.id) {
                   <mat-option [value]="service.id">{{ service.name }}</mat-option>
-                }</mat-select
-              ><mat-error>Выбери сервис</mat-error>
+                }
+              </mat-select>
+              <mat-error>Выбери сервис</mat-error>
             </mat-form-field>
             <button mat-button (click)="loadHistory()">Показать</button>
           </div>
@@ -69,42 +70,42 @@
                 matSortActive="id"
                 matSortDirection="desc"
               >
-                <ng-container matColumnDef="id"
-                  ><th mat-header-cell *matHeaderCellDef mat-sort-header>Попытка</th>
+                <ng-container matColumnDef="id">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Попытка</th>
                   <td mat-cell *matCellDef="let row">
                     <a [routerLink]="['/attempts', row.id]">#{{ row.id }}</a>
-                  </td></ng-container
-                >
-                <ng-container matColumnDef="recoverySessionId"
-                  ><th mat-header-cell *matHeaderCellDef mat-sort-header>Сессия</th>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="recoverySessionId">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Сессия</th>
                   <td mat-cell *matCellDef="let row">
-                    <a [routerLink]="['/sessions', row.recoverySessionId]"
-                      >#{{ row.recoverySessionId }}</a
-                    >
-                  </td></ng-container
-                >
-                <ng-container matColumnDef="status"
-                  ><th mat-header-cell *matHeaderCellDef mat-sort-header>Состояние</th>
-                  <td mat-cell *matCellDef="let row">{{ label(row.status) }}</td></ng-container
-                >
-                <ng-container matColumnDef="startedAt"
-                  ><th mat-header-cell *matHeaderCellDef mat-sort-header>Запуск</th>
+                    <a [routerLink]="['/sessions', row.recoverySessionId]">
+                      #{{ row.recoverySessionId }}
+                    </a>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Состояние</th>
+                  <td mat-cell *matCellDef="let row">{{ label(row.status) }}</td>
+                </ng-container>
+                <ng-container matColumnDef="startedAt">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Запуск</th>
                   <td mat-cell *matCellDef="let row">
                     {{ row.startedAt ? (row.startedAt | date: 'dd.MM.yyyy HH:mm:ss') : '—' }}
-                  </td></ng-container
-                >
-                <ng-container matColumnDef="finishedAt"
-                  ><th mat-header-cell *matHeaderCellDef mat-sort-header>Завершение</th>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="finishedAt">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Завершение</th>
                   <td mat-cell *matCellDef="let row">
                     {{ row.finishedAt ? (row.finishedAt | date: 'dd.MM.yyyy HH:mm:ss') : '—' }}
-                  </td></ng-container
-                >
-                <ng-container matColumnDef="errorMessage"
-                  ><th mat-header-cell *matHeaderCellDef>Ошибка</th>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="errorMessage">
+                  <th mat-header-cell *matHeaderCellDef>Ошибка</th>
                   <td mat-cell *matCellDef="let row">
                     {{ row.errorMessage || '—' }}
-                  </td></ng-container
-                >
+                  </td>
+                </ng-container>
                 <tr mat-header-row *matHeaderRowDef="historyColumns"></tr>
                 <tr mat-row *matRowDef="let row; columns: historyColumns"></tr>
                 <tr *matNoDataRow>
@@ -125,33 +126,34 @@
         <section class="report-section" aria-label="Статистика восстановления">
           <h2>Статистика попыток</h2>
           <p class="muted">Общее число включает незавершённые попытки.</p>
-          <mat-form-field appearance="outline"
-            ><mat-label>Поиск сервиса</mat-label
-            ><input
+          <mat-form-field appearance="outline">
+            <mat-label>Поиск сервиса</mat-label>
+            <input
               matInput
               [ngModel]="statisticsSearch"
               (ngModelChange)="filterStatistics($event)"
-          /></mat-form-field>
+            />
+          </mat-form-field>
           <div class="table-scroll">
             <table mat-table [dataSource]="statistics" matSort #statisticsSort="matSort">
-              <ng-container matColumnDef="serviceName"
-                ><th mat-header-cell *matHeaderCellDef mat-sort-header>Сервис</th>
+              <ng-container matColumnDef="serviceName">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Сервис</th>
                 <td mat-cell *matCellDef="let row">
                   <a [routerLink]="['/services', row.serviceId]">{{ row.serviceName }}</a>
-                </td></ng-container
-              >
-              <ng-container matColumnDef="attemptCount"
-                ><th mat-header-cell *matHeaderCellDef mat-sort-header>Всего попыток</th>
-                <td mat-cell *matCellDef="let row">{{ row.attemptCount }}</td></ng-container
-              >
-              <ng-container matColumnDef="successfulCount"
-                ><th mat-header-cell *matHeaderCellDef mat-sort-header>Успешные</th>
-                <td mat-cell *matCellDef="let row">{{ row.successfulCount }}</td></ng-container
-              >
-              <ng-container matColumnDef="failedCount"
-                ><th mat-header-cell *matHeaderCellDef mat-sort-header>С ошибкой</th>
-                <td mat-cell *matCellDef="let row">{{ row.failedCount }}</td></ng-container
-              >
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="attemptCount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Всего попыток</th>
+                <td mat-cell *matCellDef="let row">{{ row.attemptCount }}</td>
+              </ng-container>
+              <ng-container matColumnDef="successfulCount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Успешные</th>
+                <td mat-cell *matCellDef="let row">{{ row.successfulCount }}</td>
+              </ng-container>
+              <ng-container matColumnDef="failedCount">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>С ошибкой</th>
+                <td mat-cell *matCellDef="let row">{{ row.failedCount }}</td>
+              </ng-container>
               <tr mat-header-row *matHeaderRowDef="statisticsColumns"></tr>
               <tr mat-row *matRowDef="let row; columns: statisticsColumns"></tr>
               <tr *matNoDataRow>

@@ -7,29 +7,30 @@ import { Service, ServiceInput } from '../models/service';
 @Injectable({ providedIn: 'root' })
 export class ServicesApi {
   private readonly http = inject(HttpClient);
+  private readonly url = environment.apiUrl + '/Services';
 
   getAll(): Observable<Service[]> {
-    return this.http.get<Service[]>(environment.apiUrl + '/Services');
+    return this.http.get<Service[]>(this.url);
   }
 
   getById(id: number): Observable<Service> {
-    return this.http.get<Service>(environment.apiUrl + '/Services/' + id);
+    return this.http.get<Service>(this.url + '/' + id);
   }
 
   create(input: ServiceInput): Observable<Service> {
-    return this.http.post<Service>(environment.apiUrl + '/Services', input);
+    return this.http.post<Service>(this.url, input);
   }
 
   update(id: number, input: ServiceInput): Observable<void> {
-    return this.http.put<void>(environment.apiUrl + '/Services/' + id, input);
+    return this.http.put<void>(this.url + '/' + id, input);
   }
 
   delete(id: number): Observable<void> {
-    return this.http.delete<void>(environment.apiUrl + '/Services/' + id);
+    return this.http.delete<void>(this.url + '/' + id);
   }
 
   observe(id: number, readyReplicas: number, observedAt: string): Observable<Service> {
-    return this.http.put<Service>(environment.apiUrl + '/Services/' + id + '/observation', {
+    return this.http.put<Service>(this.url + '/' + id + '/observation', {
       readyReplicas,
       observedAt,
     });

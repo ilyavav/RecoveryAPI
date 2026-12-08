@@ -20,9 +20,9 @@
         <div>
           <dt>Сессия</dt>
           <dd>
-            <a [routerLink]="['/sessions', item.recoverySessionId]"
-              >#{{ item.recoverySessionId }}</a
-            >
+            <a [routerLink]="['/sessions', item.recoverySessionId]">
+              #{{ item.recoverySessionId }}
+            </a>
           </dd>
         </div>
         <div>
@@ -45,10 +45,10 @@
         </div>
       </dl>
       <div class="actions">
-        <a mat-button [routerLink]="['/services', item.serviceId]">Открыть сервис</a
-        ><a mat-button routerLink="/attempts" [queryParams]="{ participantId: item.id }"
-          >Попытки восстановления</a
-        >
+        <a mat-button [routerLink]="['/services', item.serviceId]">Открыть сервис</a>
+        <a mat-button routerLink="/attempts" [queryParams]="{ participantId: item.id }">
+          Попытки восстановления
+        </a>
       </div>
     </section>
   }

@@ -20,17 +20,17 @@
       <div>
         <dt>Сервис</dt>
         <dd>
-          <a [routerLink]="['/services', form.controls.serviceId.value]">{{
-            nameOf(form.controls.serviceId.value)
-          }}</a>
+          <a [routerLink]="['/services', form.controls.serviceId.value]">
+            {{ nameOf(form.controls.serviceId.value) }}
+          </a>
         </dd>
       </div>
       <div>
         <dt>Зависит от</dt>
         <dd>
-          <a [routerLink]="['/services', form.controls.dependsOnServiceId.value]">{{
-            nameOf(form.controls.dependsOnServiceId.value)
-          }}</a>
+          <a [routerLink]="['/services', form.controls.dependsOnServiceId.value]">
+            {{ nameOf(form.controls.dependsOnServiceId.value) }}
+          </a>
         </dd>
       </div>
     </dl>
@@ -53,8 +53,9 @@
           <mat-option
             [value]="service.id"
             [disabled]="service.id === form.controls.serviceId.value"
-            >{{ service.name }}</mat-option
           >
+            {{ service.name }}
+          </mat-option>
         }
       </mat-select>
       <mat-error>Выбери зависимость</mat-error>

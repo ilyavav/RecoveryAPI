@@ -83,6 +83,7 @@ export class Attempts implements OnInit {
       const id = Number(params.get('participantId'));
       this.participantFilter.set(Number.isInteger(id) && id > 0 ? id : null);
       this.renderRows();
+      this.selectRunningParticipant(this.participantFilter());
     });
     this.load();
   }
@@ -122,12 +123,15 @@ export class Attempts implements OnInit {
           this.participants.set(data.participants);
           this.sessions.set(data.sessions);
           this.renderRows();
-          const selected = this.participantFilter();
-          if (this.runningParticipants().some((participant) => participant.id === selected))
-            this.participantControl.setValue(selected);
+          this.selectRunningParticipant(this.participantFilter() ?? this.participantControl.value);
         },
         error: (error) => this.errorMessage.set(apiError(error)),
       });
+  }
+
+  private selectRunningParticipant(id: number | null): void {
+    const available = this.runningParticipants().some((participant) => participant.id === id);
+    this.participantControl.setValue(available ? id : null);
   }
 
   private renderRows(): void {

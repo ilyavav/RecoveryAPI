@@ -4,12 +4,14 @@
       <h1 id="services-title">Сервисы</h1>
       <p class="subtitle">Сервисы системы и параметры их восстановления.</p>
     </div>
-    @if (auth.isAdmin()) {
-      <a mat-flat-button routerLink="/services/new">Добавить сервис</a>
-    }
-    <button mat-button type="button" [disabled]="isLoading()" (click)="loadServices()">
-      Обновить
-    </button>
+    <div class="actions">
+      @if (auth.isAdmin()) {
+        <a mat-flat-button routerLink="/services/new">Добавить сервис</a>
+      }
+      <button mat-button type="button" [disabled]="isLoading()" (click)="loadServices()">
+        Обновить
+      </button>
+    </div>
   </div>
 
   @if (actionError()) {
@@ -67,7 +69,7 @@
         <button mat-button type="button" (click)="resetFilters()">Сбросить фильтры</button>
       </div>
     } @else if (view() === 'table') {
-      <div class="table-container" role="region" aria-label="Таблица сервисов" tabindex="0">
+      <div class="table-scroll" role="region" aria-label="Таблица сервисов" tabindex="0">
         <table
           mat-table
           [dataSource]="visibleServices()"

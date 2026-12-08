@@ -42,6 +42,7 @@
 
 .menu {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   padding-top: 0;
   padding-bottom: 12px;
@@ -62,8 +63,4 @@
 .session span {
   font-size: 14px;
   color: var(--mat-sys-on-surface-variant);
-}
-
-.menu {
-  flex-wrap: wrap;
 }
