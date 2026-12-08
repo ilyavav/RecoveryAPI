@@ -1,1 +1,57 @@
-<p>login works!</p>
+<main class="login-page">
+  <section class="login-card" aria-labelledby="login-title">
+    <h1 id="login-title">Вход в RecoveryAPI</h1>
+    <p class="subtitle">Управление восстановлением сервисов</p>
+
+    <form [formGroup]="form" (ngSubmit)="form.markAllAsTouched()">
+      <mat-form-field appearance="outline">
+        <mat-label>Логин</mat-label>
+
+        <input
+          matInput
+          id="login"
+          name="login"
+          formControlName="login"
+          autocomplete="username"
+          required
+        />
+
+        @if (form.controls.login.hasError('required')) {
+          <mat-error>Введи логин</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Пароль</mat-label>
+
+        <input
+          matInput
+          id="password"
+          name="password"
+          formControlName="password"
+          [type]="hidePassword() ? 'password' : 'text'"
+          autocomplete="current-password"
+          required
+        />
+
+        <button
+          mat-button
+          matSuffix
+          type="button"
+          [attr.aria-label]="hidePassword() ? 'Показать пароль' : 'Скрыть пароль'"
+          (click)="hidePassword.set(!hidePassword())"
+        >
+          {{ hidePassword() ? 'Показать' : 'Скрыть' }}
+        </button>
+
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>Введи пароль</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-raised-button type="submit" disabled>
+        Войти
+      </button>
+    </form>
+  </section>
+</main>

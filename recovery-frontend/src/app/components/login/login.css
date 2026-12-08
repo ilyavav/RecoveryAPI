@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+
+.login-page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.login-card {
+  width: min(100%, 420px);
+  padding: 32px;
+  box-sizing: border-box;
+  background: var(--mat-sys-surface-container-lowest);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 20px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font: var(--mat-sys-headline-medium);
+}
+
+.subtitle {
+  margin: 0 0 28px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+form {
+  display: grid;
+  gap: 12px;
+}
