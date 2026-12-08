@@ -1,0 +1,75 @@
+<div class="page-heading">
+  <h1>
+    {{
+      readOnly
+        ? 'Зависимость #' + id
+        : id === null
+          ? 'Новая зависимость'
+          : 'Редактирование зависимости'
+    }}
+  </h1>
+  <a mat-button routerLink="/dependencies">К списку</a>
+</div>
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Загрузка зависимости" />
+} @else if (loadError()) {
+  <p class="error" role="alert">{{ loadError() }}</p>
+} @else if (readOnly) {
+  <section class="panel">
+    <dl class="details-grid">
+      <div>
+        <dt>Сервис</dt>
+        <dd>
+          <a [routerLink]="['/services', form.controls.serviceId.value]">{{
+            nameOf(form.controls.serviceId.value)
+          }}</a>
+        </dd>
+      </div>
+      <div>
+        <dt>Зависит от</dt>
+        <dd>
+          <a [routerLink]="['/services', form.controls.dependsOnServiceId.value]">{{
+            nameOf(form.controls.dependsOnServiceId.value)
+          }}</a>
+        </dd>
+      </div>
+    </dl>
+  </section>
+} @else {
+  <form class="panel form-grid" [formGroup]="form" (ngSubmit)="save()">
+    <mat-form-field appearance="outline">
+      <mat-label>Сервис</mat-label>
+      <mat-select formControlName="serviceId" required>
+        @for (service of services(); track service.id) {
+          <mat-option [value]="service.id">{{ service.name }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>Выбери сервис</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Зависит от</mat-label>
+      <mat-select formControlName="dependsOnServiceId" required>
+        @for (service of services(); track service.id) {
+          <mat-option
+            [value]="service.id"
+            [disabled]="service.id === form.controls.serviceId.value"
+            >{{ service.name }}</mat-option
+          >
+        }
+      </mat-select>
+      <mat-error>Выбери зависимость</mat-error>
+    </mat-form-field>
+    @if (form.hasError('sameService') && form.touched) {
+      <p class="error field-full">Сервис не может зависеть от самого себя.</p>
+    }
+    @if (errorMessage()) {
+      <p class="error field-full" role="alert">{{ errorMessage() }}</p>
+    }
+    <div class="actions field-full">
+      <button mat-flat-button type="submit" [disabled]="isSaving()">
+        {{ isSaving() ? 'Сохранение…' : 'Сохранить' }}
+      </button>
+      <a mat-button routerLink="/dependencies" [disabled]="isSaving()">Отмена</a>
+    </div>
+  </form>
+}

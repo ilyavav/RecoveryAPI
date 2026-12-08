@@ -1,0 +1,67 @@
+<div class="page-heading">
+  <h1>Зависимости сервисов</h1>
+  <div class="actions">
+    @if (auth.isAdmin()) {
+      <a mat-flat-button routerLink="/dependencies/new">Добавить зависимость</a>
+    }
+    <button mat-button [disabled]="isLoading()" (click)="load()">Обновить</button>
+  </div>
+</div>
+<p class="muted">Сервис зависит от другого сервиса, который должен быть готов к его запуску.</p>
+<mat-form-field appearance="outline">
+  <mat-label>Поиск</mat-label>
+  <input
+    matInput
+    [ngModel]="search"
+    (ngModelChange)="filter($event)"
+    placeholder="Название сервиса"
+  />
+</mat-form-field>
+@if (actionError()) {
+  <p class="error" role="alert">{{ actionError() }}</p>
+}
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Загрузка зависимостей" />
+} @else if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+} @else {
+  <div class="table-scroll">
+    <table mat-table [dataSource]="rows" matSort>
+      <ng-container matColumnDef="id"
+        ><th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+        <td mat-cell *matCellDef="let row">{{ row.id }}</td></ng-container
+      >
+      <ng-container matColumnDef="serviceName"
+        ><th mat-header-cell *matHeaderCellDef mat-sort-header>Сервис</th>
+        <td mat-cell *matCellDef="let row">
+          <a [routerLink]="['/services', row.serviceId]">{{ row.serviceName }}</a>
+        </td></ng-container
+      >
+      <ng-container matColumnDef="dependsOnServiceName"
+        ><th mat-header-cell *matHeaderCellDef mat-sort-header>Зависит от</th>
+        <td mat-cell *matCellDef="let row">
+          <a [routerLink]="['/services', row.dependsOnServiceId]">{{ row.dependsOnServiceName }}</a>
+        </td></ng-container
+      >
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Действия</th>
+        <td mat-cell *matCellDef="let row">
+          <div class="actions">
+            <a mat-button [routerLink]="['/dependencies', row.id]">Открыть</a>
+            @if (auth.isAdmin()) {
+              <a mat-button [routerLink]="['/dependencies', row.id, 'edit']">Изменить</a>
+              <button mat-button [disabled]="busy()" (click)="deleteDependency(row)">
+                Удалить
+              </button>
+            }
+          </div>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr *matNoDataRow>
+        <td class="empty" [attr.colspan]="columns.length">Зависимости не найдены.</td>
+      </tr>
+    </table>
+  </div>
+}

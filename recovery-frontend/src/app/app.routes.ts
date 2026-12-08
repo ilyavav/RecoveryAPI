@@ -27,6 +27,41 @@ export const routes: Routes = [
         title: 'Сервисы — RecoveryAPI',
       },
       {
+        path: 'dependencies',
+        loadComponent: () =>
+          import('./components/dependencies/dependencies').then(
+            (component) => component.Dependencies,
+          ),
+        title: 'Зависимости — RecoveryAPI',
+      },
+      {
+        path: 'dependencies/new',
+        loadComponent: () =>
+          import('./components/dependency-form/dependency-form').then(
+            (component) => component.DependencyForm,
+          ),
+        canActivate: [adminGuard],
+        title: 'Новая зависимость — RecoveryAPI',
+      },
+      {
+        path: 'dependencies/:id/edit',
+        loadComponent: () =>
+          import('./components/dependency-form/dependency-form').then(
+            (component) => component.DependencyForm,
+          ),
+        canActivate: [adminGuard],
+        title: 'Редактирование зависимости — RecoveryAPI',
+      },
+      {
+        path: 'dependencies/:id',
+        loadComponent: () =>
+          import('./components/dependency-form/dependency-form').then(
+            (component) => component.DependencyForm,
+          ),
+        data: { readOnly: true },
+        title: 'Зависимость — RecoveryAPI',
+      },
+      {
         path: 'services/new',
         loadComponent: () =>
           import('./components/service-form/service-form').then(
