@@ -1,0 +1,103 @@
+<div class="page-heading">
+  <h1>Попытки восстановления</h1>
+  <button mat-button [disabled]="isLoading()" (click)="load()">Обновить</button>
+</div>
+<div class="filters">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic"
+    ><mat-label>Поиск</mat-label
+    ><input
+      matInput
+      [ngModel]="search"
+      (ngModelChange)="filter($event)"
+      placeholder="Номер, сервис или состояние"
+  /></mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Участник сессии</mat-label>
+    <mat-select [value]="participantFilter()" (selectionChange)="selectParticipant($event.value)">
+      <mat-option [value]="null">Все участники</mat-option>
+      @for (participant of participants(); track participant.id) {
+        <mat-option [value]="participant.id"
+          >{{ participant.serviceName }} · сессия #{{ participant.recoverySessionId }} · участник
+          #{{ participant.id }}</mat-option
+        >
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Загрузка попыток" />
+} @else if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+} @else {
+  @if (auth.isAdmin()) {
+    <section class="panel">
+      <h2>Новая попытка</h2>
+      <p class="muted">Попытки можно создавать для участников запущенных сессий.</p>
+      <div class="actions">
+        <mat-form-field appearance="outline">
+          <mat-label>Сервис в запущенной сессии</mat-label
+          ><mat-select [formControl]="participantControl" required>
+            @for (participant of runningParticipants(); track participant.id) {
+              <mat-option [value]="participant.id"
+                >{{ participant.serviceName }} · сессия #{{
+                  participant.recoverySessionId
+                }}</mat-option
+              >
+            }</mat-select
+          ><mat-error>Выбери участника сессии</mat-error>
+        </mat-form-field>
+        <button
+          mat-flat-button
+          [disabled]="busy() || runningParticipants().length === 0"
+          (click)="create()"
+        >
+          Создать попытку
+        </button>
+      </div>
+      @if (actionError()) {
+        <p class="error" role="alert">{{ actionError() }}</p>
+      }
+    </section>
+  }
+  <div class="table-scroll">
+    <table mat-table [dataSource]="rows" matSort matSortActive="id" matSortDirection="desc">
+      <ng-container matColumnDef="id"
+        ><th mat-header-cell *matHeaderCellDef mat-sort-header>Номер</th>
+        <td mat-cell *matCellDef="let row">
+          <a [routerLink]="['/attempts', row.id]">#{{ row.id }}</a>
+        </td></ng-container
+      >
+      <ng-container matColumnDef="serviceName"
+        ><th mat-header-cell *matHeaderCellDef mat-sort-header>Сервис</th>
+        <td mat-cell *matCellDef="let row">{{ row.serviceName }}</td></ng-container
+      >
+      <ng-container matColumnDef="sessionId"
+        ><th mat-header-cell *matHeaderCellDef mat-sort-header>Сессия</th>
+        <td mat-cell *matCellDef="let row">
+          <a [routerLink]="['/sessions', row.sessionId]">#{{ row.sessionId }}</a>
+        </td></ng-container
+      >
+      <ng-container matColumnDef="status"
+        ><th mat-header-cell *matHeaderCellDef mat-sort-header>Состояние</th>
+        <td mat-cell *matCellDef="let row">{{ label(row.status) }}</td></ng-container
+      >
+      <ng-container matColumnDef="startedAt"
+        ><th mat-header-cell *matHeaderCellDef mat-sort-header>Запуск</th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.startedAt ? (row.startedAt | date: 'dd.MM.yyyy HH:mm:ss') : '—' }}
+        </td></ng-container
+      >
+      <ng-container matColumnDef="actions"
+        ><th mat-header-cell *matHeaderCellDef>Действия</th>
+        <td mat-cell *matCellDef="let row">
+          <a mat-button [routerLink]="['/attempts', row.id]">Открыть</a>
+        </td></ng-container
+      >
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr *matNoDataRow>
+        <td class="empty" [attr.colspan]="columns.length">Попытки не найдены.</td>
+      </tr>
+    </table>
+  </div>
+}

@@ -1,0 +1,62 @@
+<div class="page-heading">
+  <h1>Сессии восстановления</h1>
+  <div class="actions">
+    @if (auth.isAdmin()) {
+      <button mat-flat-button [disabled]="busy()" (click)="create()">Создать сессию</button>
+    }
+    <button mat-button [disabled]="isLoading()" (click)="load()">Обновить</button>
+  </div>
+</div>
+<mat-form-field appearance="outline"
+  ><mat-label>Поиск</mat-label
+  ><input
+    matInput
+    [ngModel]="search"
+    (ngModelChange)="filter($event)"
+    placeholder="Номер или состояние сессии"
+/></mat-form-field>
+@if (actionError()) {
+  <p class="error" role="alert">{{ actionError() }}</p>
+}
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Загрузка сессий" />
+} @else if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+} @else {
+  <div class="table-scroll">
+    <table mat-table [dataSource]="rows" matSort matSortActive="id" matSortDirection="desc">
+      <ng-container matColumnDef="id"
+        ><th mat-header-cell *matHeaderCellDef mat-sort-header>Номер</th>
+        <td mat-cell *matCellDef="let row">
+          <a [routerLink]="['/sessions', row.id]">#{{ row.id }}</a>
+        </td></ng-container
+      >
+      <ng-container matColumnDef="status"
+        ><th mat-header-cell *matHeaderCellDef mat-sort-header>Состояние</th>
+        <td mat-cell *matCellDef="let row">{{ label(row.status) }}</td></ng-container
+      >
+      <ng-container matColumnDef="createdAt"
+        ><th mat-header-cell *matHeaderCellDef mat-sort-header>Создана</th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.createdAt | date: 'dd.MM.yyyy HH:mm:ss' }}
+        </td></ng-container
+      >
+      <ng-container matColumnDef="actions"
+        ><th mat-header-cell *matHeaderCellDef>Действия</th>
+        <td mat-cell *matCellDef="let row">
+          <div class="actions">
+            <a mat-button [routerLink]="['/sessions', row.id]">Открыть</a>
+            @if (auth.isAdmin() && row.status === status.Created) {
+              <button mat-button [disabled]="busy()" (click)="deleteSession(row)">Удалить</button>
+            }
+          </div>
+        </td></ng-container
+      >
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr *matNoDataRow>
+        <td class="empty" [attr.colspan]="columns.length">Сессии не найдены.</td>
+      </tr>
+    </table>
+  </div>
+}

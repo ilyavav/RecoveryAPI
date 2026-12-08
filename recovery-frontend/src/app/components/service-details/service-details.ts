@@ -72,6 +72,10 @@ export class ServiceDetails implements OnInit {
       });
   }
 
+  protected useCurrentTime(): void {
+    this.observation.controls.observedAt.setValue(localDateTime());
+  }
+
   protected saveObservation(): void {
     this.observation.markAllAsTouched();
     const service = this.service();

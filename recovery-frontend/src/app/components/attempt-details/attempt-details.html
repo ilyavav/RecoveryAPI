@@ -1,0 +1,78 @@
+<div class="page-heading">
+  <h1>Попытка #{{ id }}</h1>
+  <div class="actions">
+    <button mat-button [disabled]="isLoading() || busy()" (click)="load()">Обновить</button
+    ><a mat-button routerLink="/attempts" [queryParams]="{ participantId: participant()?.id }"
+      >К списку</a
+    >
+  </div>
+</div>
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Загрузка попытки" />
+} @else if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+} @else if (attempt(); as item) {
+  <section class="panel">
+    <h2>{{ labels[item.status] }}</h2>
+    <dl class="details-grid">
+      <div>
+        <dt>Сервис</dt>
+        <dd>{{ participant()?.serviceName }}</dd>
+      </div>
+      <div>
+        <dt>Участник</dt>
+        <dd>
+          <a [routerLink]="['/participants', item.recoverySessionServiceId]"
+            >#{{ item.recoverySessionServiceId }}</a
+          >
+        </dd>
+      </div>
+      <div>
+        <dt>Начало</dt>
+        <dd>{{ item.startedAt ? (item.startedAt | date: 'dd.MM.yyyy HH:mm:ss') : '—' }}</dd>
+      </div>
+      <div>
+        <dt>Завершение</dt>
+        <dd>{{ item.finishedAt ? (item.finishedAt | date: 'dd.MM.yyyy HH:mm:ss') : '—' }}</dd>
+      </div>
+      <div>
+        <dt>Длительность, с</dt>
+        <dd>{{ duration() !== null ? (duration() | number: '1.0-3') : 'Не определена' }}</dd>
+      </div>
+      <div>
+        <dt>Сообщение об ошибке</dt>
+        <dd>{{ item.errorMessage || '—' }}</dd>
+      </div>
+    </dl>
+    @if (auth.isAdmin() && item.status === status.Pending) {
+      <div class="actions">
+        <button mat-flat-button [disabled]="busy()" (click)="start()">Запустить попытку</button
+        ><button mat-button [disabled]="busy()" (click)="deleteAttempt()">Удалить</button>
+      </div>
+    }
+  </section>
+  @if (actionError()) {
+    <p class="error" role="alert">{{ actionError() }}</p>
+  }
+  @if (auth.isAdmin() && item.status === status.Running) {
+    <form class="panel form-grid" [formGroup]="form" (ngSubmit)="complete()">
+      <h2 class="field-full">Завершить попытку</h2>
+      <mat-form-field appearance="outline"
+        ><mat-label>Результат</mat-label
+        ><mat-select formControlName="isSuccessful"
+          ><mat-option [value]="true">Успешно</mat-option
+          ><mat-option [value]="false">С ошибкой</mat-option></mat-select
+        ></mat-form-field
+      >
+      @if (!form.controls.isSuccessful.value) {
+        <mat-form-field appearance="outline" class="field-full"
+          ><mat-label>Причина ошибки</mat-label
+          ><textarea matInput formControlName="errorMessage" rows="3"></textarea>
+        </mat-form-field>
+      }
+      <div class="actions field-full">
+        <button mat-flat-button type="submit" [disabled]="busy()">Завершить попытку</button>
+      </div>
+    </form>
+  }
+}

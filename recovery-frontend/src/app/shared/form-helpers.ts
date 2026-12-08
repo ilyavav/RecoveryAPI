@@ -16,7 +16,7 @@ export const pastDate: ValidatorFn = (control) => {
 };
 
 export function localDateTime(date = new Date()): string {
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 23);
 }
 
 export function apiError(error: HttpErrorResponse): string {

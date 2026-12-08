@@ -21,6 +21,61 @@ export const routes: Routes = [
         pathMatch: 'full',
       },
       {
+        path: 'sessions',
+        loadComponent: () =>
+          import('./components/sessions/sessions').then((component) => component.Sessions),
+        title: 'Сессии — RecoveryAPI',
+      },
+      {
+        path: 'sessions/:sessionId/participants/new',
+        loadComponent: () =>
+          import('./components/participant-form/participant-form').then(
+            (component) => component.ParticipantForm,
+          ),
+        canActivate: [adminGuard],
+        title: 'Новый участник — RecoveryAPI',
+      },
+      {
+        path: 'sessions/:id',
+        loadComponent: () =>
+          import('./components/session-details/session-details').then(
+            (component) => component.SessionDetails,
+          ),
+        title: 'Сессия — RecoveryAPI',
+      },
+      {
+        path: 'participants/:id/edit',
+        loadComponent: () =>
+          import('./components/participant-form/participant-form').then(
+            (component) => component.ParticipantForm,
+          ),
+        canActivate: [adminGuard],
+        title: 'Редактирование участника — RecoveryAPI',
+      },
+      {
+        path: 'participants/:id',
+        loadComponent: () =>
+          import('./components/participant-form/participant-form').then(
+            (component) => component.ParticipantForm,
+          ),
+        data: { readOnly: true },
+        title: 'Участник — RecoveryAPI',
+      },
+      {
+        path: 'attempts',
+        loadComponent: () =>
+          import('./components/attempts/attempts').then((component) => component.Attempts),
+        title: 'Попытки — RecoveryAPI',
+      },
+      {
+        path: 'attempts/:id',
+        loadComponent: () =>
+          import('./components/attempt-details/attempt-details').then(
+            (component) => component.AttemptDetails,
+          ),
+        title: 'Попытка — RecoveryAPI',
+      },
+      {
         path: 'services',
         loadComponent: () =>
           import('./components/services/services').then((component) => component.Services),

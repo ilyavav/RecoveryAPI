@@ -1,0 +1,112 @@
+<div class="page-heading">
+  <h1>Сессия #{{ id }}</h1>
+  <div class="actions">
+    <button mat-button [disabled]="isLoading() || busy()" (click)="load()">Обновить</button
+    ><a mat-button routerLink="/sessions">К списку</a>
+  </div>
+</div>
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Загрузка сессии" />
+} @else if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+} @else if (session(); as item) {
+  <section class="panel">
+    <h2>{{ labels[item.status] }}</h2>
+    <dl class="details-grid">
+      <div>
+        <dt>Создана</dt>
+        <dd>{{ item.createdAt | date: 'dd.MM.yyyy HH:mm:ss' }}</dd>
+      </div>
+      <div>
+        <dt>Запущена</dt>
+        <dd>{{ item.startedAt ? (item.startedAt | date: 'dd.MM.yyyy HH:mm:ss') : '—' }}</dd>
+      </div>
+      <div>
+        <dt>Завершена</dt>
+        <dd>{{ item.finishedAt ? (item.finishedAt | date: 'dd.MM.yyyy HH:mm:ss') : '—' }}</dd>
+      </div>
+    </dl>
+    @if (auth.isAdmin() && item.status === status.Created) {
+      <button mat-flat-button [disabled]="busy() || participants().length === 0" (click)="start()">
+        Запустить сессию
+      </button>
+    }
+  </section>
+  @if (actionError()) {
+    <p class="error" role="alert">{{ actionError() }}</p>
+  }
+  <section class="panel">
+    <div class="page-heading">
+      <h2>Состав сессии</h2>
+      @if (auth.isAdmin() && item.status === status.Created) {
+        <a mat-button [routerLink]="['/sessions', id, 'participants', 'new']">Добавить сервис</a>
+      }
+    </div>
+    <p class="muted">Цели и приоритеты фиксируются при запуске сессии.</p>
+    <div class="table-scroll">
+      <table mat-table [dataSource]="participants()">
+        <ng-container matColumnDef="serviceName"
+          ><th mat-header-cell *matHeaderCellDef>Сервис</th>
+          <td mat-cell *matCellDef="let row">
+            <a [routerLink]="['/services', row.serviceId]">{{ row.serviceName }}</a>
+          </td></ng-container
+        >
+        <ng-container matColumnDef="targetReplicas"
+          ><th mat-header-cell *matHeaderCellDef>Цель, реплик</th>
+          <td mat-cell *matCellDef="let row">{{ row.targetReplicas ?? '—' }}</td></ng-container
+        >
+        <ng-container matColumnDef="priorityAtStart"
+          ><th mat-header-cell *matHeaderCellDef>Приоритет на старте</th>
+          <td mat-cell *matCellDef="let row">{{ row.priorityAtStart ?? '—' }}</td></ng-container
+        >
+        <ng-container matColumnDef="readyReplicas"
+          ><th mat-header-cell *matHeaderCellDef>Готово</th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.readyReplicas ?? 'Нет данных' }}
+          </td></ng-container
+        >
+        <ng-container matColumnDef="actions"
+          ><th mat-header-cell *matHeaderCellDef>Действия</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="actions">
+              <a mat-button [routerLink]="['/participants', row.id]">Открыть</a>
+              <a mat-button routerLink="/attempts" [queryParams]="{ participantId: row.id }"
+                >Попытки</a
+              >
+              @if (auth.isAdmin() && item.status === status.Created) {
+                <a mat-button [routerLink]="['/participants', row.id, 'edit']">Изменить</a>
+                <button mat-button [disabled]="busy()" (click)="removeParticipant(row)">
+                  Удалить
+                </button>
+              }
+            </div>
+          </td></ng-container
+        >
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        <tr *matNoDataRow>
+          <td class="empty" [attr.colspan]="columns.length">Состав сессии пуст.</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+  @if (auth.isAdmin() && item.status === status.Running) {
+    <section class="panel">
+      <h2>Завершить сессию</h2>
+      <p>
+        Перед успешным завершением обнови наблюдения сервисов после запуска сессии и заверши все
+        попытки.
+      </p>
+      <div class="actions">
+        <mat-form-field appearance="outline"
+          ><mat-label>Результат</mat-label
+          ><mat-select [formControl]="successful"
+            ><mat-option [value]="true">Успешно</mat-option
+            ><mat-option [value]="false">С ошибкой</mat-option></mat-select
+          ></mat-form-field
+        >
+        <button mat-flat-button [disabled]="busy()" (click)="complete()">Завершить сессию</button>
+      </div>
+    </section>
+  }
+}

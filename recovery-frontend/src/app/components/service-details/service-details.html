@@ -51,7 +51,13 @@
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Время наблюдения</mat-label>
-          <input matInput type="datetime-local" formControlName="observedAt" required />
+          <input
+            matInput
+            type="datetime-local"
+            step="0.001"
+            formControlName="observedAt"
+            required
+          />
           <mat-error>Укажи корректное время не позднее текущего</mat-error>
         </mat-form-field>
         @if (observationError()) {
@@ -61,6 +67,7 @@
           <p class="field-full" role="status">Наблюдение сохранено.</p>
         }
         <div class="actions field-full">
+          <button mat-button type="button" (click)="useCurrentTime()">Текущее время</button>
           <button mat-flat-button type="submit" [disabled]="isSaving()">
             {{ isSaving() ? 'Сохранение…' : 'Сохранить наблюдение' }}
           </button>

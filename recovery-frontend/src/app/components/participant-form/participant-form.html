@@ -1,0 +1,81 @@
+<div class="page-heading">
+  <h1>
+    {{
+      readOnly ? 'Участник #' + id : id === null ? 'Добавить сервис в сессию' : 'Изменить участника'
+    }}
+  </h1>
+  @if (session(); as item) {
+    <a mat-button [routerLink]="['/sessions', item.id]">К сессии #{{ item.id }}</a>
+  }
+</div>
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Загрузка участника" />
+} @else if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+} @else {
+  @if (participant(); as item) {
+    <section class="panel">
+      <h2>{{ item.serviceName }}</h2>
+      <dl class="details-grid">
+        <div>
+          <dt>Сессия</dt>
+          <dd>
+            <a [routerLink]="['/sessions', item.recoverySessionId]"
+              >#{{ item.recoverySessionId }}</a
+            >
+          </dd>
+        </div>
+        <div>
+          <dt>Цель, реплик</dt>
+          <dd>{{ item.targetReplicas ?? 'Ещё не зафиксирована' }}</dd>
+        </div>
+        <div>
+          <dt>Приоритет на старте</dt>
+          <dd>{{ item.priorityAtStart ?? 'Ещё не зафиксирован' }}</dd>
+        </div>
+        <div>
+          <dt>Готовые реплики</dt>
+          <dd>{{ item.readyReplicas ?? 'Нет данных' }}</dd>
+        </div>
+        <div>
+          <dt>Наблюдение</dt>
+          <dd>
+            {{ item.observedAt ? (item.observedAt | date: 'dd.MM.yyyy HH:mm:ss') : 'Нет данных' }}
+          </dd>
+        </div>
+      </dl>
+      <div class="actions">
+        <a mat-button [routerLink]="['/services', item.serviceId]">Открыть сервис</a
+        ><a mat-button routerLink="/attempts" [queryParams]="{ participantId: item.id }"
+          >Попытки восстановления</a
+        >
+      </div>
+    </section>
+  }
+  @if (!readOnly && session()?.status === status.Created) {
+    <form class="panel form-grid" [formGroup]="form" (ngSubmit)="save()">
+      <mat-form-field appearance="outline" class="field-full">
+        <mat-label>Сервис</mat-label>
+        <mat-select formControlName="serviceId" required>
+          @for (service of availableServices(); track service.id) {
+            <mat-option [value]="service.id">{{ service.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Выбери сервис</mat-error>
+      </mat-form-field>
+      @if (availableServices().length === 0) {
+        <p class="field-full">Нет доступных сервисов для добавления.</p>
+      }
+      @if (actionError()) {
+        <p class="error field-full" role="alert">{{ actionError() }}</p>
+      }
+      <div class="actions field-full">
+        <button mat-flat-button type="submit" [disabled]="isSaving()">
+          {{ isSaving() ? 'Сохранение…' : 'Сохранить' }}
+        </button>
+      </div>
+    </form>
+  } @else if (!readOnly) {
+    <p>Состав сессии можно изменять только до её запуска.</p>
+  }
+}
