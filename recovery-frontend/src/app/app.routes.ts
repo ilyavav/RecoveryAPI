@@ -1,13 +1,11 @@
 import { Routes } from '@angular/router';
-import { Login } from './components/login/login';
 import { Layout } from './components/layout/layout';
-import { Services } from './components/services/services';
 import { authGuard } from './guards/auth-guard';
 
 export const routes: Routes = [
   {
     path: 'login',
-    component: Login,
+    loadComponent: () => import('./components/login/login').then((component) => component.Login),
     title: 'Вход — RecoveryAPI',
   },
   {
@@ -22,7 +20,8 @@ export const routes: Routes = [
       },
       {
         path: 'services',
-        component: Services,
+        loadComponent: () =>
+          import('./components/services/services').then((component) => component.Services),
         title: 'Сервисы — RecoveryAPI',
       },
     ],

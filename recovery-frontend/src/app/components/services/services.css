@@ -2,12 +2,116 @@
   display: block;
 }
 
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
 h1 {
   margin: 0 0 8px;
   font: var(--mat-sys-headline-large);
 }
-
 .subtitle {
   margin: 0;
   color: var(--mat-sys-on-surface-variant);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.filters mat-form-field {
+  flex: 1 1 220px;
+}
+.result-count {
+  color: var(--mat-sys-on-surface-variant);
+}
+.table-container {
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+}
+table {
+  width: 100%;
+  min-width: 860px;
+}
+.service-name {
+  display: block;
+  font-weight: 500;
+}
+.description {
+  display: block;
+  max-width: 280px;
+  margin-top: 4px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 13px;
+}
+td.mat-mdc-cell {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+.status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 16px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.status[data-status='ready'] {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+.status[data-status='pending'] {
+  background: #fff3e0;
+  color: #8a4000;
+}
+.status[data-status='unknown'] {
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--mat-sys-on-surface-variant);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+mat-card {
+  min-width: 0;
+}
+mat-card-title {
+  overflow-wrap: anywhere;
+}
+.card-description {
+  color: var(--mat-sys-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+.metrics {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+.metrics div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+dt {
+  color: var(--mat-sys-on-surface-variant);
+}
+dd {
+  margin: 0;
+  font-weight: 500;
+}
+.message {
+  padding: 20px;
+  background: var(--mat-sys-surface-container-lowest);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
 }
