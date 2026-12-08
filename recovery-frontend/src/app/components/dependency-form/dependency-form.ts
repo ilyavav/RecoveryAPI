@@ -33,7 +33,6 @@ const differentServices: ValidatorFn = (control) =>
     MatProgressBarModule,
   ],
   templateUrl: './dependency-form.html',
-  styleUrl: './dependency-form.css',
 })
 export class DependencyForm implements OnInit {
   private readonly builder = inject(NonNullableFormBuilder);

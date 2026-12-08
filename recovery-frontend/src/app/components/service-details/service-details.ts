@@ -25,7 +25,6 @@ import { apiError, integer, localDateTime, pastDate } from '../../shared/form-he
     MatProgressBarModule,
   ],
   templateUrl: './service-details.html',
-  styleUrl: './service-details.css',
 })
 export class ServiceDetails implements OnInit {
   private readonly api = inject(ServicesApi);

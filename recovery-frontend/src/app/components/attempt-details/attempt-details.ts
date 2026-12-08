@@ -35,7 +35,6 @@ import { apiError } from '../../shared/form-helpers';
     MatProgressBarModule,
   ],
   templateUrl: './attempt-details.html',
-  styleUrl: './attempt-details.css',
 })
 export class AttemptDetails implements OnInit {
   private readonly builder = inject(NonNullableFormBuilder);

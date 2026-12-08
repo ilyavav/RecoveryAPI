@@ -21,7 +21,6 @@ import { apiError, integer, trimmedRequired } from '../../shared/form-helpers';
     MatProgressBarModule,
   ],
   templateUrl: './service-form.html',
-  styleUrl: './service-form.css',
 })
 export class ServiceForm implements OnInit {
   private readonly builder = inject(NonNullableFormBuilder);
