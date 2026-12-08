@@ -21,9 +21,12 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
 
   return next(authorizedRequest).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && auth.getToken() === token) {
-        auth.logout();
-        void router.navigateByUrl('/login');
+      if (error.status === 401) {
+        const currentToken = auth.getToken();
+        if (currentToken === null || currentToken === token) {
+          auth.logout();
+          void router.navigateByUrl('/login');
+        }
       }
 
       return throwError(() => error);

@@ -66,6 +66,22 @@ describe('API authentication boundaries', () => {
     expect(navigate).toHaveBeenCalledWith('/login');
   });
 
+  it('returns to login if the token expires while a request is pending', () => {
+    vi.useFakeTimers();
+    try {
+      signIn('expiring-token');
+      client.get(environment.apiUrl + '/Services').subscribe({ error: () => {} });
+      vi.setSystemTime(Date.now() + 3600001);
+      http.expectOne(environment.apiUrl + '/Services').flush(null, {
+        status: 401,
+        statusText: 'Unauthorized',
+      });
+      expect(navigate).toHaveBeenCalledWith('/login');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('leaves failed login responses for the form to handle', () => {
     auth.login('admin', 'wrong-password').subscribe({ error: () => {} });
     http

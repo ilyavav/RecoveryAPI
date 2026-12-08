@@ -7,10 +7,6 @@
       <p class="error-message" role="alert">{{ errorMessage() }}</p>
     }
 
-    @if (successMessage()) {
-      <p class="success-message" role="status">{{ successMessage() }}</p>
-    }
-
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
       <mat-form-field appearance="outline">
         <mat-label>Логин</mat-label>
