@@ -25,6 +25,16 @@
         <dt>Завершена</dt>
         <dd>{{ item.finishedAt ? (item.finishedAt | date: 'dd.MM.yyyy HH:mm:ss') : '—' }}</dd>
       </div>
+      @if (item.startedAt) {
+        <div>
+          <dt>Длительность, с</dt>
+          <dd>{{ duration() !== null ? (duration() | number: '1.0-3') : 'Сессия выполняется' }}</dd>
+        </div>
+        <div>
+          <dt>Сервисов достигло цели</dt>
+          <dd>{{ reachedCount() }} из {{ participants().length }}</dd>
+        </div>
+      }
     </dl>
     @if (auth.isAdmin() && item.status === status.Created) {
       <button mat-flat-button [disabled]="busy() || participants().length === 0" (click)="start()">
@@ -63,6 +73,12 @@
           <th mat-header-cell *matHeaderCellDef>Готово</th>
           <td mat-cell *matCellDef="let row">
             {{ row.readyReplicas ?? 'Нет данных' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="goalStatus">
+          <th mat-header-cell *matHeaderCellDef>Состояние цели</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="goal-status" [attr.data-status]="goalStatus(row)">{{ goalLabels[goalStatus(row)] }}</span>
           </td>
         </ng-container>
         <ng-container matColumnDef="actions">

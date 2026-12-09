@@ -1,5 +1,5 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -21,10 +21,13 @@ import { Auth } from '../../services/auth';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
 import { apiError } from '../../shared/form-helpers';
 
+type GoalStatus = 'unfixed' | 'unknown' | 'stale' | 'ready' | 'pending';
+
 @Component({
   selector: 'app-session-details',
   imports: [
     DatePipe,
+    DecimalPipe,
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
@@ -52,8 +55,24 @@ export class SessionDetails implements OnInit {
     'targetReplicas',
     'priorityAtStart',
     'readyReplicas',
+    'goalStatus',
     'actions',
   ];
+  protected readonly goalLabels: Record<GoalStatus, string> = {
+    unfixed: 'Цель не зафиксирована',
+    unknown: 'Нет наблюдений',
+    stale: 'Нужно обновить наблюдение',
+    ready: 'Цель достигнута',
+    pending: 'Требует восстановления',
+  };
+  protected readonly reachedCount = computed(() =>
+    this.participants().filter((participant) => this.goalStatus(participant) === 'ready').length,
+  );
+  protected readonly duration = computed(() => {
+    const session = this.session();
+    if (!session?.startedAt || !session.finishedAt) return null;
+    return (Date.parse(session.finishedAt) - Date.parse(session.startedAt)) / 1000;
+  });
   protected readonly successful = new FormControl(true, { nonNullable: true });
   protected readonly isLoading = signal(false);
   protected readonly busy = signal(false);
@@ -62,6 +81,14 @@ export class SessionDetails implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  protected goalStatus(participant: SessionParticipant): GoalStatus {
+    if (participant.targetReplicas === null) return 'unfixed';
+    if (participant.readyReplicas === null || participant.observedAt === null) return 'unknown';
+    const startedAt = this.session()?.startedAt;
+    if (startedAt && Date.parse(participant.observedAt) < Date.parse(startedAt)) return 'stale';
+    return participant.readyReplicas >= participant.targetReplicas ? 'ready' : 'pending';
   }
 
   protected load(): void {

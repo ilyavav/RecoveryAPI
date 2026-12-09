@@ -10,7 +10,7 @@ import { SessionDetails } from './session-details/session-details';
 import { AttemptDetails } from './attempt-details/attempt-details';
 import { RecoveryApi } from '../services/recovery-api';
 import { Auth } from '../services/auth';
-import { AttemptStatus, RecoveryAttempt, RecoverySession, SessionStatus } from '../models/recovery';
+import { AttemptStatus, RecoveryAttempt, RecoverySession, SessionParticipant, SessionStatus } from '../models/recovery';
 
 const participant = {
   id: 8,
@@ -128,5 +128,63 @@ describe('Recovery screens', () => {
       .parentElement!.querySelector('dd')!;
     expect(duration.textContent?.trim()).toBe('0');
     expect(harness.routeNativeElement!.textContent).toContain('Test failure');
+  });
+
+  it('counts only goals confirmed by fresh observations and displays a zero session duration', async () => {
+    const observedAt = '2026-12-08T12:01:00Z';
+    let session: RecoverySession = {
+      id: 5,
+      status: SessionStatus.Created,
+      createdAt: '2026-12-08T12:00:00Z',
+      startedAt: null,
+      finishedAt: null,
+    };
+    let participants: SessionParticipant[] = [{ ...participant, targetReplicas: null, priorityAtStart: null }];
+    const api = {
+      session: vi.fn(() => of(session)),
+      participants: vi.fn(() => of(participants)),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: 'sessions/:id', component: SessionDetails }]),
+        { provide: RecoveryApi, useValue: api },
+        { provide: Auth, useValue: { isAdmin: signal(false) } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create('/sessions/5');
+    await harness.fixture.whenStable();
+    const element = harness.routeNativeElement!;
+    expect(element.textContent).toContain('Цель не зафиксирована');
+    expect(element.textContent).not.toContain('Сервисов достигло цели');
+
+    session = { ...session, status: SessionStatus.Running, startedAt: observedAt };
+    participants = [
+      { ...participant, observedAt },
+      { ...participant, id: 9, targetReplicas: 0, readyReplicas: 0, observedAt },
+      { ...participant, id: 10, readyReplicas: 0, observedAt },
+      { ...participant, id: 11, readyReplicas: null, observedAt: null },
+      { ...participant, id: 12 },
+    ];
+    const refresh = element.querySelector<HTMLButtonElement>('button')!;
+    refresh.click();
+    await harness.fixture.whenStable();
+    expect(element.textContent).toContain('2 из 5');
+    expect(element.textContent).toContain('Сессия выполняется');
+    const states = [...element.querySelectorAll('.goal-status')].map((item) => item.textContent?.trim());
+    expect(states).toEqual([
+      'Цель достигнута',
+      'Цель достигнута',
+      'Требует восстановления',
+      'Нет наблюдений',
+      'Нужно обновить наблюдение',
+    ]);
+
+    session = { ...session, status: SessionStatus.Failed, finishedAt: observedAt };
+    refresh.click();
+    await harness.fixture.whenStable();
+    const duration = [...element.querySelectorAll('dt')]
+      .find((item) => item.textContent?.includes('Длительность'))!
+      .parentElement!.querySelector('dd')!;
+    expect(duration.textContent?.trim()).toBe('0');
   });
 });
