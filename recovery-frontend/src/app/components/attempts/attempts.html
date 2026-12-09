@@ -33,7 +33,7 @@
     <section class="panel">
       <h2>Новая попытка</h2>
       <p class="muted">Выбери сервис в запущенной сессии, чтобы создать попытку восстановления.</p>
-      <div class="actions">
+      <div class="actions attempt-create">
         <mat-form-field appearance="outline">
           <mat-label>Сервис в запущенной сессии</mat-label>
           <mat-select [formControl]="participantControl" required>
@@ -48,7 +48,8 @@
         <button
           mat-flat-button
           [disabled]="busy() || runningParticipants().length === 0"
-          (click)="create()" class="button-attempt-create">
+          (click)="create()"
+        >
           Создать попытку
         </button>
       </div>
