@@ -59,8 +59,7 @@ describe('API authentication boundaries', () => {
   it('clears a rejected session and returns to login', () => {
     signIn('expired-token');
     client.get(environment.apiUrl + '/Services').subscribe({ error: () => {} });
-    http
-      .expectOne(environment.apiUrl + '/Services')
+    http.expectOne(environment.apiUrl + '/Services')
       .flush(null, { status: 401, statusText: 'Unauthorized' });
     expect(auth.getToken()).toBeNull();
     expect(navigate).toHaveBeenCalledWith('/login');
@@ -84,8 +83,7 @@ describe('API authentication boundaries', () => {
 
   it('leaves failed login responses for the form to handle', () => {
     auth.login('admin', 'wrong-password').subscribe({ error: () => {} });
-    http
-      .expectOne(environment.apiUrl + '/Auth')
+    http.expectOne(environment.apiUrl + '/Auth')
       .flush(null, { status: 401, statusText: 'Unauthorized' });
     expect(navigate).not.toHaveBeenCalled();
   });

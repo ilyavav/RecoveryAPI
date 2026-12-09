@@ -49,8 +49,7 @@ export class ServiceForm implements OnInit {
       return;
     }
     this.isLoading.set(true);
-    this.api
-      .getById(this.id)
+    this.api.getById(this.id)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isLoading.set(false)),

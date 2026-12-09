@@ -72,8 +72,7 @@ export class Sessions implements OnInit {
     if (this.isLoading()) return;
     this.isLoading.set(true);
     this.errorMessage.set('');
-    this.api
-      .sessions()
+    this.api.sessions()
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isLoading.set(false)),
@@ -90,8 +89,7 @@ export class Sessions implements OnInit {
     if (this.busy()) return;
     this.busy.set(true);
     this.actionError.set('');
-    this.api
-      .createSession()
+    this.api.createSession()
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.busy.set(false)),
@@ -120,8 +118,7 @@ export class Sessions implements OnInit {
         if (!confirmed) return;
         this.busy.set(true);
         this.actionError.set('');
-        this.api
-          .deleteSession(session.id)
+        this.api.deleteSession(session.id)
           .pipe(
             takeUntilDestroyed(this.destroyRef),
             finalize(() => this.busy.set(false)),

@@ -56,8 +56,7 @@ export class ServiceDetails implements OnInit {
       return;
     }
     this.isLoading.set(true);
-    this.api
-      .getById(id)
+    this.api.getById(id)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isLoading.set(false)),
@@ -83,8 +82,7 @@ export class ServiceDetails implements OnInit {
     this.isSaving.set(true);
     this.observationError.set('');
     this.saved.set(false);
-    this.api
-      .observe(service.id, readyReplicas, new Date(observedAt).toISOString())
+    this.api.observe(service.id, readyReplicas, new Date(observedAt).toISOString())
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isSaving.set(false)),

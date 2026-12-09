@@ -127,8 +127,7 @@ export class SessionDetails implements OnInit {
         if (!confirmed) return;
         this.busy.set(true);
         this.actionError.set('');
-        this.api
-          .deleteParticipant(participant.id)
+        this.api.deleteParticipant(participant.id)
           .pipe(
             takeUntilDestroyed(this.destroyRef),
             finalize(() => this.busy.set(false)),

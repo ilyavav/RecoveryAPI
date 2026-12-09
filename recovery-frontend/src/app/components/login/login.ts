@@ -45,8 +45,7 @@ export class Login {
 
     const { login, password } = this.form.getRawValue();
 
-    this.auth
-      .login(login.trim(), password)
+    this.auth.login(login.trim(), password)
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: () => {

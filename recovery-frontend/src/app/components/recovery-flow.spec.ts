@@ -119,8 +119,7 @@ describe('Recovery screens', () => {
     const textarea = harness.routeNativeElement!.querySelector('textarea')!;
     textarea.value = '  Test failure  ';
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
-    harness
-      .routeNativeElement!.querySelector('form')!
+    harness.routeNativeElement!.querySelector('form')!
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await harness.fixture.whenStable();
     expect(api.completeAttempt).toHaveBeenCalledWith(9, false, 'Test failure');

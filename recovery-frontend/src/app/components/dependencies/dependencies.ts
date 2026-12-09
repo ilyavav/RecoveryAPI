@@ -101,8 +101,7 @@ export class Dependencies implements OnInit {
         if (!confirmed) return;
         this.busy.set(true);
         this.actionError.set('');
-        this.api
-          .delete(row.id)
+        this.api.delete(row.id)
           .pipe(
             takeUntilDestroyed(this.destroyRef),
             finalize(() => this.busy.set(false)),

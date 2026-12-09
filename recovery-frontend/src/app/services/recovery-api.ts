@@ -69,11 +69,7 @@ export class RecoveryApi {
   startAttempt(id: number): Observable<RecoveryAttempt> {
     return this.http.put<RecoveryAttempt>(this.attemptsUrl + '/' + id + '/start', null);
   }
-  completeAttempt(
-    id: number,
-    isSuccessful: boolean,
-    errorMessage = '',
-  ): Observable<RecoveryAttempt> {
+  completeAttempt(id: number, isSuccessful: boolean, errorMessage = ''): Observable<RecoveryAttempt> {
     return this.http.put<RecoveryAttempt>(this.attemptsUrl + '/' + id + '/complete', null, {
       params: { isSuccessful, errorMessage },
     });

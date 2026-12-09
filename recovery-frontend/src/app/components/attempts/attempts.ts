@@ -136,9 +136,7 @@ export class Attempts implements OnInit {
 
   private renderRows(): void {
     const id = this.participantFilter();
-    const participants = new Map(
-      this.participants().map((participant) => [participant.id, participant]),
-    );
+    const participants = new Map(this.participants().map((participant) => [participant.id, participant]));
     this.rows.data = this.allAttempts
       .filter((attempt) => id === null || attempt.recoverySessionServiceId === id)
       .map((attempt) => {
@@ -157,8 +155,7 @@ export class Attempts implements OnInit {
     if (id === null || this.participantControl.invalid || this.busy()) return;
     this.busy.set(true);
     this.actionError.set('');
-    this.api
-      .createAttempt(id)
+    this.api.createAttempt(id)
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.busy.set(false)),

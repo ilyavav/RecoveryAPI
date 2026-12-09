@@ -68,8 +68,7 @@ export class AttemptDetails implements OnInit {
     if (this.isLoading()) return;
     this.isLoading.set(true);
     this.errorMessage.set('');
-    this.api
-      .attempt(this.id)
+    this.api.attempt(this.id)
       .pipe(
         switchMap((attempt) =>
           forkJoin({
@@ -128,8 +127,7 @@ export class AttemptDetails implements OnInit {
         if (!confirmed) return;
         this.busy.set(true);
         this.actionError.set('');
-        this.api
-          .deleteAttempt(this.id)
+        this.api.deleteAttempt(this.id)
           .pipe(
             takeUntilDestroyed(this.destroyRef),
             finalize(() => this.busy.set(false)),

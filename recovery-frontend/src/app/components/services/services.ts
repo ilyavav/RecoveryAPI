@@ -111,8 +111,7 @@ export class Services implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
-    this.api
-      .getAll()
+    this.api.getAll()
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isLoading.set(false)),
@@ -153,8 +152,7 @@ export class Services implements OnInit {
         if (!confirmed) return;
         this.deletingId.set(service.id);
         this.actionError.set('');
-        this.api
-          .delete(service.id)
+        this.api.delete(service.id)
           .pipe(
             takeUntilDestroyed(this.destroyRef),
             finalize(() => this.deletingId.set(null)),

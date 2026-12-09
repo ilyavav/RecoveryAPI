@@ -18,16 +18,13 @@ describe('Service form', () => {
   });
 
   function fill(fixture: ComponentFixture<ServiceForm>, name: string, value: string): void {
-    const input = fixture.nativeElement.querySelector(
-      '[formcontrolname="' + name + '"]',
-    ) as HTMLInputElement;
+    const input = fixture.nativeElement.querySelector('[formcontrolname="' + name + '"]') as HTMLInputElement;
     input.value = value;
     input.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
   function submit(fixture: ComponentFixture<ServiceForm>): void {
-    fixture.nativeElement
-      .querySelector('form')
+    fixture.nativeElement.querySelector('form')
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   }
 
