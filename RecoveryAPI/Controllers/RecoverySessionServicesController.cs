@@ -23,7 +23,7 @@ namespace RecoveryAPI.Controllers
         {
             if (sessionId.HasValue && sessionId.Value <= 0)
             {
-                return BadRequest(new ErrorDto { Message = "A valid session ID is required." });
+                return BadRequest(new ErrorDto { Message = "Укажи положительный идентификатор сессии." });
             }
 
             return await _participantManager.GetParticipantsAsync(sessionId);
@@ -51,7 +51,7 @@ namespace RecoveryAPI.Controllers
         {
             if (serviceId <= 0)
             {
-                return BadRequest(new ErrorDto { Message = "A valid service ID is required." });
+                return BadRequest(new ErrorDto { Message = "Укажи положительный идентификатор сервиса." });
             }
 
             var result = await _participantManager.UpdateParticipantAsync(id, serviceId);
@@ -77,7 +77,7 @@ namespace RecoveryAPI.Controllers
         {
             if (sessionId <= 0 || serviceId <= 0)
             {
-                return BadRequest(new ErrorDto { Message = "Valid session and service IDs are required." });
+                return BadRequest(new ErrorDto { Message = "Укажи положительные идентификаторы сессии и сервиса." });
             }
 
             var result = await _participantManager.AddParticipantAsync(sessionId, serviceId);

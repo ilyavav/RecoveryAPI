@@ -44,7 +44,7 @@ public class RecoveryAttemptsController : ControllerBase
     {
         if (participantId <= 0)
         {
-            return BadRequest(new ErrorDto { Message = "A valid participant ID is required." });
+            return BadRequest(new ErrorDto { Message = "Укажи положительный идентификатор участника сессии." });
         }
 
         var result = await _attemptManager.AddAttemptAsync(participantId);
@@ -107,7 +107,7 @@ public class RecoveryAttemptsController : ControllerBase
     {
         if (!isSuccessful.HasValue)
         {
-            return BadRequest(new ErrorDto { Message = "The recovery result is required." });
+            return BadRequest(new ErrorDto { Message = "Укажи, успешно ли завершилось восстановление." });
         }
 
         var result = await _attemptManager.CompleteAttemptAsync(id, isSuccessful.Value, errorMessage);

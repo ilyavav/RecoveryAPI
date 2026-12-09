@@ -25,7 +25,7 @@ namespace RecoveryAPI.Controllers
 
             if (user == null)
             {
-                return Unauthorized(new ErrorDto { Message = "Wrong login or password." });
+                return Unauthorized(new ErrorDto { Message = "Неверный логин или пароль." });
             }
 
             return Ok(_authOptions.GenerateToken(user.Login, user.IsAdmin));

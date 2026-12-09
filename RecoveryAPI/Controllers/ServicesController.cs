@@ -87,7 +87,7 @@ public class ServicesController : ControllerBase
 
         if (!result.Deleted)
         {
-            return Conflict(new ErrorDto { Message = "Service has related dependencies or recovery history." });
+            return Conflict(new ErrorDto { Message = "Нельзя удалить сервис, у которого есть зависимости или история восстановления." });
         }
 
         return NoContent();

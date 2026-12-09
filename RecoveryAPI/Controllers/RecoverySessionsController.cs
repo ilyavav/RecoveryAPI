@@ -94,7 +94,7 @@ namespace RecoveryAPI.Controllers
         {
             if (!isSuccessful.HasValue)
             {
-                return BadRequest(new ErrorDto { Message = "The recovery result is required." });
+                return BadRequest(new ErrorDto { Message = "Укажи, успешно ли завершилось восстановление." });
             }
 
             var result = await _sessionManager.CompleteSessionAsync(id, isSuccessful.Value);

@@ -45,7 +45,7 @@ namespace RecoveryAPI.Managers
 
             if (participant.RecoverySession!.Status != RecoverySessionStatus.Running || !participant.PriorityAtStart.HasValue)
             {
-                return (true, null, "Attempts can only be added to a running recovery session.");
+                return (true, null, "Попытку можно создать только в запущенной сессии восстановления.");
             }
 
             var attempt = new RecoveryAttempt
@@ -74,12 +74,12 @@ namespace RecoveryAPI.Managers
 
             if (attempt.RecoverySessionService!.RecoverySession!.Status != RecoverySessionStatus.Running)
             {
-                return (true, null, "The recovery session is not running.");
+                return (true, null, "Сессия восстановления не запущена.");
             }
 
             if (!attempt.TryStart())
             {
-                return (true, null, "Only a pending attempt can be started.");
+                return (true, null, "Запустить можно только попытку, ожидающую запуска.");
             }
 
             await _context.SaveChangesAsync();
@@ -101,12 +101,12 @@ namespace RecoveryAPI.Managers
 
             if (attempt.RecoverySessionService!.RecoverySession!.Status != RecoverySessionStatus.Running)
             {
-                return (true, null, "The recovery session is not running.");
+                return (true, null, "Сессия восстановления не запущена.");
             }
 
             if (!attempt.TryComplete(isSuccessful, errorMessage))
             {
-                return (true, null, "The attempt is not running or its completion time is invalid.");
+                return (true, null, "Попытка не выполняется или время её завершения некорректно.");
             }
 
             await _context.SaveChangesAsync();
@@ -128,7 +128,7 @@ namespace RecoveryAPI.Managers
 
             if (attempt.Status != RecoveryAttemptStatus.Pending)
             {
-                return (true, "An attempt cannot be deleted after execution has started.");
+                return (true, "Удалить можно только попытку, которая ещё не запускалась.");
             }
 
             _context.RecoveryAttempt.Remove(attempt);

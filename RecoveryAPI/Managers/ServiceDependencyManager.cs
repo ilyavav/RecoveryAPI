@@ -106,7 +106,7 @@ namespace RecoveryAPI.Managers
 
             if (hasRunningSession)
             {
-                return (true, "Dependencies cannot be changed during recovery.");
+                return (true, "Зависимости можно изменять после завершения текущей сессии восстановления.");
             }
 
             _context.ServiceDependency.Remove(dependency);
@@ -123,33 +123,33 @@ namespace RecoveryAPI.Managers
 
             if (hasRunningSession)
             {
-                return (true, "Dependencies cannot be changed during recovery.");
+                return (true, "Зависимости можно изменять после завершения текущей сессии восстановления.");
             }
 
             if (!dependency.Validate())
             {
-                return (false, "A service cannot depend on itself.");
+                return (false, "Сервис не может зависеть от самого себя.");
             }
 
             var serviceExists = await _context.Service.AnyAsync(service => service.Id == dependency.ServiceId);
 
             if (!serviceExists)
             {
-                return (false, "Dependent service was not found.");
+                return (false, "Сервис, для которого задаётся зависимость, не найден.");
             }
 
             var prerequisiteExists = await _context.Service.AnyAsync(service => service.Id == dependency.DependsOnServiceId);
 
             if (!prerequisiteExists)
             {
-                return (false, "Prerequisite service was not found.");
+                return (false, "Сервис, от которого зависит выбранный сервис, не найден.");
             }
 
             var alreadyExists = await _context.ServiceDependency.AnyAsync(other => other.ServiceId == dependency.ServiceId && other.DependsOnServiceId == dependency.DependsOnServiceId && other.Id != dependency.Id);
 
             if (alreadyExists)
             {
-                return (true, "This dependency already exists.");
+                return (true, "Такая зависимость уже существует.");
             }
 
             return (false, null);

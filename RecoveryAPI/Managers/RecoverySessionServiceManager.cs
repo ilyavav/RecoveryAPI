@@ -53,14 +53,14 @@ namespace RecoveryAPI.Managers
 
             if (session.Status != RecoverySessionStatus.Created)
             {
-                return (true, null, "Services can only be added before the session starts.");
+                return (true, null, "Добавлять сервисы можно только до запуска сессии.");
             }
 
             var alreadyExists = await _context.RecoverySessionService.AnyAsync(participant => participant.RecoverySessionId == sessionId && participant.ServiceId == serviceId);
 
             if (alreadyExists)
             {
-                return (true, null, "The service is already included in this session.");
+                return (true, null, "Сервис уже добавлен в эту сессию.");
             }
 
             var participant = new RecoverySessionService
@@ -92,7 +92,7 @@ namespace RecoveryAPI.Managers
 
             if (participant.RecoverySession!.Status != RecoverySessionStatus.Created)
             {
-                return (true, null, "A participant cannot be changed after the session starts.");
+                return (true, null, "Изменять состав сессии можно только до её запуска.");
             }
 
             var service = await _context.Service.FindAsync(serviceId);
@@ -106,7 +106,7 @@ namespace RecoveryAPI.Managers
 
             if (alreadyExists)
             {
-                return (true, null, "The service is already included in this session.");
+                return (true, null, "Сервис уже добавлен в эту сессию.");
             }
 
             participant.ServiceId = serviceId;
@@ -131,14 +131,14 @@ namespace RecoveryAPI.Managers
 
             if (participant.RecoverySession!.Status != RecoverySessionStatus.Created)
             {
-                return (true, "A participant cannot be deleted after the session starts.");
+                return (true, "Удалять сервисы из сессии можно только до её запуска.");
             }
 
             var hasAttempts = await _context.RecoveryAttempt.AnyAsync(attempt => attempt.RecoverySessionServiceId == id);
 
             if (hasAttempts)
             {
-                return (true, "The participant has recovery attempts.");
+                return (true, "Нельзя удалить участника сессии, у которого есть попытки восстановления.");
             }
 
             _context.RecoverySessionService.Remove(participant);

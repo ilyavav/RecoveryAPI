@@ -65,13 +65,13 @@ namespace RecoveryAPI.Managers
 
                 if (hasRunningSession)
                 {
-                    return (true, true, "Desired replicas cannot be changed during recovery.");
+                    return (true, true, "Требуемое число реплик можно изменить после завершения сессии восстановления этого сервиса.");
                 }
             }
 
             if (!service.TrySetPriority(input.DefaultPriority) || !service.TrySetDesiredReplicas(input.DesiredReplicas))
             {
-                return (true, false, "Invalid service settings.");
+                return (true, false, "Укажи приоритет от 1 до 5 и неотрицательное число требуемых реплик.");
             }
 
             service.Name = input.Name.Trim();
@@ -123,12 +123,12 @@ namespace RecoveryAPI.Managers
 
             if (observation.ObservedAt.Kind != DateTimeKind.Utc)
             {
-                return (ToDto(service), "Observation time must be in UTC.");
+                return (ToDto(service), "Укажи время наблюдения в UTC.");
             }
 
             if (!service.TryUpdateObservation(observation.ReadyReplicas, observation.ObservedAt))
             {
-                return (ToDto(service), "Observation is invalid, outdated or conflicts with an existing observation.");
+                return (ToDto(service), "Укажи неотрицательное число реплик и время не позднее текущего и не раньше последнего наблюдения. При совпадении времени число реплик тоже должно совпадать.");
             }
 
             await _context.SaveChangesAsync();

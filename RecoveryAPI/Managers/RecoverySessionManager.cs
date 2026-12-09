@@ -55,34 +55,34 @@ namespace RecoveryAPI.Managers
 
             if (session.Status != RecoverySessionStatus.Created)
             {
-                return (true, null, "Only a created session can be started.");
+                return (true, null, "Запустить можно только сессию в состоянии «Создана».");
             }
 
             var hasRunningSession = await _context.RecoverySession.AnyAsync(session => session.Status == RecoverySessionStatus.Running);
 
             if (hasRunningSession)
             {
-                return (true, null, "Another recovery session is already running.");
+                return (true, null, "Уже выполняется другая сессия восстановления. Сначала заверши её.");
             }
 
             var participants = await _context.RecoverySessionService.Include(participant => participant.Service).Where(participant => participant.RecoverySessionId == id).ToListAsync();
 
             if (participants.Count == 0)
             {
-                return (true, null, "The session must contain at least one service.");
+                return (true, null, "Перед запуском добавь в сессию хотя бы один сервис.");
             }
 
             foreach (var participant in participants)
             {
                 if (!participant.TryCaptureStartState(participant.Service!.DesiredReplicas, participant.Service.DefaultPriority))
                 {
-                    return (true, null, "The recovery goal could not be captured.");
+                    return (true, null, "Не удалось зафиксировать цель восстановления сервиса.");
                 }
             }
 
             if (!session.TryStart())
             {
-                return (true, null, "The session could not be started.");
+                return (true, null, "Не удалось запустить сессию восстановления.");
             }
 
             await _context.SaveChangesAsync();
@@ -104,21 +104,21 @@ namespace RecoveryAPI.Managers
 
             if (session.Status != RecoverySessionStatus.Running || !session.StartedAt.HasValue)
             {
-                return (true, null, "Only a running session can be completed.");
+                return (true, null, "Завершить можно только выполняющуюся сессию.");
             }
 
             var hasActiveAttempts = await _context.RecoveryAttempt.AnyAsync(attempt => attempt.RecoverySessionService!.RecoverySessionId == id && (attempt.Status == RecoveryAttemptStatus.Pending || attempt.Status == RecoveryAttemptStatus.Running));
 
             if (hasActiveAttempts)
             {
-                return (true, null, "The session has unfinished attempts.");
+                return (true, null, "Сначала заверши все попытки восстановления в этой сессии.");
             }
 
             var participants = await _context.RecoverySessionService.Include(participant => participant.Service).Where(participant => participant.RecoverySessionId == id).ToListAsync();
 
             if (participants.Count == 0)
             {
-                return (true, null, "The session has no participants.");
+                return (true, null, "В сессии нет сервисов.");
             }
 
             foreach (var participant in participants)
@@ -127,31 +127,31 @@ namespace RecoveryAPI.Managers
 
                 if (isSuccessful && !participant.IsTargetReached(service.ReadyReplicas))
                 {
-                    return (true, null, "Not all recovery targets have been reached.");
+                    return (true, null, "Не все сервисы достигли заданного числа готовых реплик.");
                 }
 
                 if (isSuccessful && (!service.ObservedAt.HasValue || service.ObservedAt.Value < session.StartedAt.Value))
                 {
-                    return (true, null, "Successful recovery must be confirmed by observations received after the session started.");
+                    return (true, null, "Обнови наблюдения всех сервисов после запуска сессии, чтобы подтвердить успешное восстановление.");
                 }
 
                 if (service.ObservedAt.HasValue && service.ObservedAt.Value > DateTime.UtcNow)
                 {
-                    return (true, null, "Observation time cannot be in the future.");
+                    return (true, null, "Время наблюдения не может быть позднее текущего.");
                 }
 
                 if (service.ReadyReplicas.HasValue && service.ObservedAt.HasValue)
                 {
                     if (!participant.TryCaptureFinalState(service.ReadyReplicas.Value, service.ObservedAt.Value))
                     {
-                        return (true, null, "The final service state could not be captured.");
+                        return (true, null, "Не удалось сохранить итоговое состояние сервиса.");
                     }
                 }
             }
 
             if (!session.TryComplete(isSuccessful))
             {
-                return (true, null, "The session could not be completed.");
+                return (true, null, "Не удалось завершить сессию восстановления.");
             }
 
             await _context.SaveChangesAsync();
@@ -173,14 +173,14 @@ namespace RecoveryAPI.Managers
 
             if (session.Status != RecoverySessionStatus.Created)
             {
-                return (true, "Only a session that has not started can be deleted.");
+                return (true, "Удалить можно только сессию, которая ещё не запускалась.");
             }
 
             var hasAttempts = await _context.RecoveryAttempt.AnyAsync(attempt => attempt.RecoverySessionService!.RecoverySessionId == id);
 
             if (hasAttempts)
             {
-                return (true, "The session has recovery attempts.");
+                return (true, "Нельзя удалить сессию, у которой есть попытки восстановления.");
             }
 
             var participants = await _context.RecoverySessionService.Where(participant => participant.RecoverySessionId == id).ToListAsync();
