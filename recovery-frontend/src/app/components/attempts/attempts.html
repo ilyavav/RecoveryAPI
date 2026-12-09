@@ -48,8 +48,7 @@
         <button
           mat-flat-button
           [disabled]="busy() || runningParticipants().length === 0"
-          (click)="create()"
-        >
+          (click)="create()" class="button-attempt-create">
           Создать попытку
         </button>
       </div>

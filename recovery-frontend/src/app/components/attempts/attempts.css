@@ -1,3 +1,6 @@
 .table-scroll table {
   min-width: 760px;
 }
+.button-attempt-create {
+  margin-bottom: 19px;
+}
