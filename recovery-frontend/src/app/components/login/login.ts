@@ -60,7 +60,6 @@ export class Login {
             this.errorMessage.set('Не удалось выполнить вход. Попробуй ещё раз.');
           }
 
-          this.form.controls.password.reset();
           this.hidePassword.set(true);
         },
       });
