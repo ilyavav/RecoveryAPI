@@ -143,7 +143,7 @@ export class SessionDetails implements OnInit {
     this.dialog
       .open(ConfirmDialog, {
         data: {
-          title: 'Удалить участника?',
+          title: 'Удалить сервис из сессии?',
           message: participant.serviceName,
           confirmText: 'Удалить',
         },

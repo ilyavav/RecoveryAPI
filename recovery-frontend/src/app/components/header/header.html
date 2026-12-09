@@ -17,7 +17,7 @@
     </a>
 
     <div class="session">
-      <span>{{ auth.loginName() }} · {{ auth.isAdmin() ? 'Администратор' : 'Пользователь' }}</span>
+      <span>{{ auth.isAdmin() ? 'Администратор' : 'Пользователь' }}</span>
       <button mat-button type="button" (click)="logout()">Выйти</button>
     </div>
   </div>

@@ -33,7 +33,7 @@ export const routes: Routes = [
             (component) => component.ParticipantForm,
           ),
         canActivate: [adminGuard],
-        title: 'Новый участник — RecoveryAPI',
+        title: 'Добавление сервиса в сессию — RecoveryAPI',
       },
       {
         path: 'sessions/:id',
@@ -50,7 +50,7 @@ export const routes: Routes = [
             (component) => component.ParticipantForm,
           ),
         canActivate: [adminGuard],
-        title: 'Редактирование участника — RecoveryAPI',
+        title: 'Изменение сервиса в сессии — RecoveryAPI',
       },
       {
         path: 'participants/:id',
@@ -59,7 +59,7 @@ export const routes: Routes = [
             (component) => component.ParticipantForm,
           ),
         data: { readOnly: true },
-        title: 'Участник — RecoveryAPI',
+        title: 'Сервис в сессии — RecoveryAPI',
       },
       {
         path: 'attempts',

@@ -1,7 +1,11 @@
 <div class="page-heading">
   <h1>
     {{
-      readOnly ? 'Участник #' + id : id === null ? 'Добавить сервис в сессию' : 'Изменить участника'
+      readOnly
+        ? 'Сервис в сессии'
+        : id === null
+          ? 'Добавить сервис в сессию'
+          : 'Изменить сервис в сессии'
     }}
   </h1>
   @if (session(); as item) {
@@ -9,7 +13,7 @@
   }
 </div>
 @if (isLoading()) {
-  <mat-progress-bar mode="indeterminate" aria-label="Загрузка участника" />
+  <mat-progress-bar mode="indeterminate" aria-label="Загрузка сервиса в сессии" />
 } @else if (errorMessage()) {
   <p class="error" role="alert">{{ errorMessage() }}</p>
 } @else {

@@ -108,7 +108,7 @@ export class Sessions implements OnInit {
       .open(ConfirmDialog, {
         data: {
           title: 'Удалить сессию?',
-          message: 'Сессия #' + session.id + ' и её участники будут удалены.',
+          message: 'Сессия №' + session.id + ' и её список сервисов будут удалены.',
           confirmText: 'Удалить',
         },
       })

@@ -16,15 +16,15 @@
     <h2>{{ labels[item.status] }}</h2>
     <dl class="details-grid">
       <div>
-        <dt>Сервис</dt>
-        <dd>{{ participant()?.serviceName }}</dd>
+        <dt>Сервис в сессии</dt>
+        <dd>
+          <a [routerLink]="['/participants', item.recoverySessionServiceId]">{{ participant()?.serviceName }}</a>
+        </dd>
       </div>
       <div>
-        <dt>Участник</dt>
+        <dt>Сессия восстановления</dt>
         <dd>
-          <a [routerLink]="['/participants', item.recoverySessionServiceId]">
-            #{{ item.recoverySessionServiceId }}
-          </a>
+          <a [routerLink]="['/sessions', participant()?.recoverySessionId]">№{{ participant()?.recoverySessionId }}</a>
         </dd>
       </div>
       <div>

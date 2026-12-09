@@ -63,7 +63,7 @@ export class ParticipantForm implements OnInit {
   ngOnInit(): void {
     const targetId = this.id ?? this.newSessionId;
     if (!Number.isInteger(targetId) || targetId <= 0) {
-      this.errorMessage.set('Участник или сессия не найдены.');
+      this.errorMessage.set('Сервис в сессии не найден.');
       return;
     }
     this.isLoading.set(true);

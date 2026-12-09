@@ -143,7 +143,7 @@ export class Attempts implements OnInit {
         const participant = participants.get(attempt.recoverySessionServiceId);
         return {
           ...attempt,
-          serviceName: participant?.serviceName ?? 'Участник #' + attempt.recoverySessionServiceId,
+          serviceName: participant?.serviceName ?? 'Сервис не найден',
           sessionId: participant?.recoverySessionId ?? 0,
         };
       });
