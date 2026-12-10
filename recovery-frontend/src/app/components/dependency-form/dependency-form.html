@@ -36,19 +36,6 @@
     </dl>
   </section>
   <section class="panel">
-    <h2>Прямые связи в цепочке зависимостей</h2>
-    <p class="muted">Каждый сервис слева зависит от сервиса справа.</p>
-    <ul>
-      @for (dependency of dependencyChain(); track dependency.id) {
-        <li>
-          <a [routerLink]="['/services', dependency.serviceId]">{{ nameOf(dependency.serviceId) }}</a>
-          →
-          <a [routerLink]="['/services', dependency.dependsOnServiceId]">{{ nameOf(dependency.dependsOnServiceId) }}</a>
-        </li>
-      }
-    </ul>
-  </section>
-  <section class="panel">
     <h2>Косвенные зависимости {{ nameOf(form.controls.serviceId.value) }}</h2>
     @if (indirectServices().length > 0) {
       <p class="muted">Эти сервисы нужны через другие зависимости.</p>

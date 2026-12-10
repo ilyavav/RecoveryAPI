@@ -47,7 +47,6 @@ export class DependencyForm implements OnInit {
     : null;
   protected readonly readOnly = this.route.snapshot.data['readOnly'] === true;
   protected readonly services = signal<Service[]>([]);
-  protected readonly dependencyChain = signal<ServiceDependency[]>([]);
   protected readonly indirectServices = signal<number[]>([]);
   protected readonly isLoading = signal(false);
   protected readonly isSaving = signal(false);
@@ -93,7 +92,6 @@ export class DependencyForm implements OnInit {
   private loadDependencyChain(serviceId: number, dependencies: ServiceDependency[]): void {
     const visited = new Set([serviceId]);
     const pending = [serviceId];
-    const chain: ServiceDependency[] = [];
     const directServices = new Set(
       dependencies.filter((dependency) => dependency.serviceId === serviceId)
         .map((dependency) => dependency.dependsOnServiceId),
@@ -102,7 +100,6 @@ export class DependencyForm implements OnInit {
     for (let index = 0; index < pending.length; index++) {
       const current = pending[index];
       for (const dependency of dependencies.filter((item) => item.serviceId === current)) {
-        chain.push(dependency);
         if (!visited.has(dependency.dependsOnServiceId)) {
           visited.add(dependency.dependsOnServiceId);
           pending.push(dependency.dependsOnServiceId);
@@ -110,8 +107,11 @@ export class DependencyForm implements OnInit {
       }
     }
 
-    this.dependencyChain.set(chain);
-    this.indirectServices.set(pending.slice(1).filter((id) => !directServices.has(id)));
+    this.indirectServices.set(
+      pending.slice(1)
+        .filter((id) => !directServices.has(id))
+        .sort((left, right) => this.nameOf(left).localeCompare(this.nameOf(right), 'ru', { numeric: true, sensitivity: 'base' })),
+    );
   }
 
   protected save(): void {
