@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   NonNullableFormBuilder,
@@ -11,6 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSortModule, SortDirection } from '@angular/material/sort';
 import { finalize, forkJoin, map, of } from 'rxjs';
 import { Service } from '../../models/service';
 import { ServiceDependency } from '../../models/service-dependency';
@@ -32,6 +33,7 @@ const differentServices: ValidatorFn = (control) =>
     MatFormFieldModule,
     MatSelectModule,
     MatProgressBarModule,
+    MatSortModule,
   ],
   templateUrl: './dependency-form.html',
 })
@@ -48,6 +50,13 @@ export class DependencyForm implements OnInit {
   protected readonly readOnly = this.route.snapshot.data['readOnly'] === true;
   protected readonly services = signal<Service[]>([]);
   protected readonly indirectServices = signal<number[]>([]);
+  protected readonly sortDirection = signal<SortDirection>('asc');
+  protected readonly sortedIndirectServices = computed(() => {
+    const direction = this.sortDirection() === 'desc' ? -1 : 1;
+    return [...this.indirectServices()].sort((left, right) =>
+      this.nameOf(left).localeCompare(this.nameOf(right), 'ru', { numeric: true, sensitivity: 'base' }) * direction,
+    );
+  });
   protected readonly isLoading = signal(false);
   protected readonly isSaving = signal(false);
   protected readonly loadError = signal('');
@@ -107,11 +116,7 @@ export class DependencyForm implements OnInit {
       }
     }
 
-    this.indirectServices.set(
-      pending.slice(1)
-        .filter((id) => !directServices.has(id))
-        .sort((left, right) => this.nameOf(left).localeCompare(this.nameOf(right), 'ru', { numeric: true, sensitivity: 'base' })),
-    );
+    this.indirectServices.set(pending.slice(1).filter((id) => !directServices.has(id)));
   }
 
   protected save(): void {

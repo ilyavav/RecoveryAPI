@@ -39,15 +39,24 @@
     <h2>Косвенные зависимости {{ nameOf(form.controls.serviceId.value) }}</h2>
     @if (indirectServices().length > 0) {
       <p class="muted">Эти сервисы нужны через другие зависимости.</p>
-      <ul>
-        @for (serviceId of indirectServices(); track serviceId) {
-          <li>
-            <a [routerLink]="['/services', form.controls.serviceId.value]">{{ nameOf(form.controls.serviceId.value) }}</a>
-            →
-            <a [routerLink]="['/services', serviceId]">{{ nameOf(serviceId) }}</a>
-          </li>
-        }
-      </ul>
+      <div
+        matSort
+        matSortActive="name"
+        [matSortDirection]="sortDirection()"
+        matSortDisableClear
+        (matSortChange)="sortDirection.set($event.direction)"
+      >
+        <div mat-sort-header="name" sortActionDescription="Изменить порядок по имени сервиса">Название</div>
+        <ul>
+          @for (serviceId of sortedIndirectServices(); track serviceId) {
+            <li>
+              <a [routerLink]="['/services', form.controls.serviceId.value]">{{ nameOf(form.controls.serviceId.value) }}</a>
+              →
+              <a [routerLink]="['/services', serviceId]">{{ nameOf(serviceId) }}</a>
+            </li>
+          }
+        </ul>
+      </div>
     } @else {
       <p class="muted">Косвенных зависимостей нет.</p>
     }
