@@ -35,6 +35,36 @@
       </div>
     </dl>
   </section>
+  <section class="panel">
+    <h2>Прямые связи в цепочке зависимостей</h2>
+    <p class="muted">Каждый сервис слева зависит от сервиса справа.</p>
+    <ul>
+      @for (dependency of dependencyChain(); track dependency.id) {
+        <li>
+          <a [routerLink]="['/services', dependency.serviceId]">{{ nameOf(dependency.serviceId) }}</a>
+          →
+          <a [routerLink]="['/services', dependency.dependsOnServiceId]">{{ nameOf(dependency.dependsOnServiceId) }}</a>
+        </li>
+      }
+    </ul>
+  </section>
+  <section class="panel">
+    <h2>Косвенные зависимости {{ nameOf(form.controls.serviceId.value) }}</h2>
+    @if (indirectServices().length > 0) {
+      <p class="muted">Эти сервисы нужны через другие зависимости.</p>
+      <ul>
+        @for (serviceId of indirectServices(); track serviceId) {
+          <li>
+            <a [routerLink]="['/services', form.controls.serviceId.value]">{{ nameOf(form.controls.serviceId.value) }}</a>
+            →
+            <a [routerLink]="['/services', serviceId]">{{ nameOf(serviceId) }}</a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="muted">Косвенных зависимостей нет.</p>
+    }
+  </section>
 } @else {
   <form class="panel form-grid" [formGroup]="form" (ngSubmit)="save()">
     <mat-form-field appearance="outline">

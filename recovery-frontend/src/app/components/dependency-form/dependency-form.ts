@@ -13,6 +13,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { finalize, forkJoin, map, of } from 'rxjs';
 import { Service } from '../../models/service';
+import { ServiceDependency } from '../../models/service-dependency';
 import { DependenciesApi } from '../../services/dependencies-api';
 import { ServicesApi } from '../../services/services-api';
 import { apiError } from '../../shared/form-helpers';
@@ -46,6 +47,8 @@ export class DependencyForm implements OnInit {
     : null;
   protected readonly readOnly = this.route.snapshot.data['readOnly'] === true;
   protected readonly services = signal<Service[]>([]);
+  protected readonly dependencyChain = signal<ServiceDependency[]>([]);
+  protected readonly indirectServices = signal<number[]>([]);
   protected readonly isLoading = signal(false);
   protected readonly isSaving = signal(false);
   protected readonly loadError = signal('');
@@ -67,15 +70,17 @@ export class DependencyForm implements OnInit {
     forkJoin({
       services: this.servicesApi.getAll(),
       dependency: this.id === null ? of(null) : this.api.getById(this.id),
+      dependencies: this.readOnly ? this.api.getAll() : of<ServiceDependency[]>([]),
     })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isLoading.set(false)),
       )
       .subscribe({
-        next: ({ services, dependency }) => {
+        next: ({ services, dependency, dependencies }) => {
           this.services.set(services);
           if (dependency) this.form.patchValue(dependency);
+          if (dependency && this.readOnly) this.loadDependencyChain(dependency.serviceId, dependencies);
         },
         error: (error) => this.loadError.set(apiError(error)),
       });
@@ -83,6 +88,30 @@ export class DependencyForm implements OnInit {
 
   protected nameOf(id: number): string {
     return this.services().find((service) => service.id === id)?.name ?? 'Сервис #' + id;
+  }
+
+  private loadDependencyChain(serviceId: number, dependencies: ServiceDependency[]): void {
+    const visited = new Set([serviceId]);
+    const pending = [serviceId];
+    const chain: ServiceDependency[] = [];
+    const directServices = new Set(
+      dependencies.filter((dependency) => dependency.serviceId === serviceId)
+        .map((dependency) => dependency.dependsOnServiceId),
+    );
+
+    for (let index = 0; index < pending.length; index++) {
+      const current = pending[index];
+      for (const dependency of dependencies.filter((item) => item.serviceId === current)) {
+        chain.push(dependency);
+        if (!visited.has(dependency.dependsOnServiceId)) {
+          visited.add(dependency.dependsOnServiceId);
+          pending.push(dependency.dependsOnServiceId);
+        }
+      }
+    }
+
+    this.dependencyChain.set(chain);
+    this.indirectServices.set(pending.slice(1).filter((id) => !directServices.has(id)));
   }
 
   protected save(): void {
